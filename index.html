@@ -25,6 +25,7 @@ h2{font-size:clamp(1.5rem,5.5vw,2.2rem)}
 h3{font-size:1.1rem;color:var(--vhs)}
 p{margin:0;line-height:1.5;color:var(--dim);max-width:64ch}
 .tape{font-family:var(--font-v);color:var(--vhs);font-size:1.2rem;letter-spacing:.08em}
+.tape .ver{float:right;color:var(--dim);font-size:1rem}
 .warn{border:1px solid var(--accent);padding:8px 10px;font-size:.85rem;color:var(--fg);background:#2a0d0b}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .card{font:inherit;color:var(--fg);text-align:left;background:var(--panel);border:2px solid var(--line);padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -199,7 +200,7 @@ body.touch.surv #bbreath{right:calc(max(18px,env(safe-area-inset-right,0px)) + 9
 <div id="cut" hidden><canvas id="cutc" width="160" height="90"></canvas><div id="cutm"></div><div id="cutw"><div id="cutl"></div><div id="cutt"></div></div><small id="cuts">&#9656;&#9656;</small><button type="button" id="cutx" class="btn alt">Skip</button></div>
 
 <div class="ov" id="title"><div class="panel">
- <div class="tape">LEVEL 1 ▸ THE LOBBY</div>
+ <div class="tape">LEVEL 1 ▸ THE LOBBY<span class="ver">v0.0.1</span></div>
  <h1>The Backrooms</h1>
  <p>You were walking through your house when suddenly you fell through the floor. You&rsquo;ve slipped out of reality. Endless yellow rooms, humming lights and damp carpet, fifteen floors deep. Classrooms that loop, a factory full of candles, a field that is only paint, a copy of your own house with nobody in it, and flooded pools below. Something hunts you on every floor. You cannot fight it. Scavenge what each floor asks for, hide, listen, and find the way out.</p>
  <div class="warn">Contains sudden loud screams, flashing images and optional gore. Jumpscares, gore, flashing and volume and lethal scares can all be changed in Settings before you start. Some jumpscares can kill you.</div>
@@ -235,7 +236,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(Math.round(n))}
 function tc(t){t=Math.floor(t);var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
 
-var cfg={lethal:true,guide:true,gore:true,scare:true,vol:.5,calm:false,vhs:true,sens:1};
+var cfg={lethal:true,guide:true,gore:true,scare:true,vol:.5,mus:1,calm:false,vhs:true,sens:1};
 (function(){var s=lsGet('backrooms.cfg');if(s){try{var o=JSON.parse(s);for(var k in cfg)if(k in o)cfg[k]=o[k]}catch(e){}}})();
 function saveCfg(){lsSet('backrooms.cfg',JSON.stringify(cfg))}
 
@@ -250,6 +251,7 @@ function audio(){
   noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
   var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  }catch(e){AC=null}
+ musLoad();
  return AC;
 }
 function setVol(){if(master)master.gain.value=cfg.vol}
@@ -346,6 +348,101 @@ function ambient(on){
  else if(b==='mirror'){osc('sine',58,.06,260);osc('triangle',116.5,.012,380);nz('lowpass',260,.5,.03)}
  else if(b==='pool'){nz('bandpass',900,.35,.03);osc('sine',73,.035,260)}
  amb={b:b,g:g,nodes:nodes,wind:wind};
+}
+
+/* ---------- music: a recorded score and chase drums from audio/music.js ----------
+   The score loops under everything, muffled and quiet, and opens up as the stalker gets closer.
+   The drums start when it sees you, when the exit opens and when you are the one being hunted.
+   They speed up a little as it closes in. In a locker, everything goes muffled, and when it is
+   right outside the score drops away so you only hear your heart. */
+var MUS={st:0,buf:{},set:{},hold:0,ci:0,stabCd:0,wasChase:false,wasSpot:false,wasMon:false,src:null};
+var MUS_LOOP=136.6,MUS_DREAD_LEAD=.0297,MUS_BAR=7.5;
+function musLoad(){
+ if(MUS.st||!AC)return;MUS.st=1;
+ var s=document.createElement('script');s.src='audio/music.js';s.async=true;
+ s.onerror=function(){MUS.st=-1};
+ s.onload=function(){
+  var M=window.BR_MUSIC,ks=M?Object.keys(M):[],left=ks.length;window.BR_MUSIC=null;
+  if(!left){MUS.st=-1;return}
+  ks.forEach(function(k){
+   var bin=atob(M[k]),u=new Uint8Array(bin.length),fin=false;for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+   function done(b){if(fin)return;fin=true;if(b)MUS.buf[k]=b;if(--left===0)musReady()}
+   try{var p=AC.decodeAudioData(u.buffer,done,function(){done(null)});if(p&&p.catch)p.catch(function(){done(null)})}catch(e){done(null)}
+  });
+ };
+ document.head.appendChild(s);
+}
+/* Some browsers keep the MP3 encoder's silent lead-in. Find the first sound so the loops stay on the beat. */
+function musLead(b,ref){var d=b.getChannelData(0),n=Math.min(d.length,b.sampleRate*.25|0);for(var i=0;i<n;i++)if(Math.abs(d[i])>.02)return clamp(i/b.sampleRate-ref,0,.06);return 0}
+function musReady(){
+ var a=AC,B=MUS.buf;if(!B.dread&&!B.chase){MUS.st=-1;return}
+ MUS.bus=a.createGain();MUS.bus.gain.value=0;
+ MUS.lp=a.createBiquadFilter();MUS.lp.type='lowpass';MUS.lp.frequency.value=20000;MUS.lp.Q.value=.4;
+ MUS.lp.connect(MUS.bus);MUS.bus.connect(master);
+ if(B.dread){
+  MUS.dOff=musLead(B.dread,MUS_DREAD_LEAD);
+  MUS.bedF=a.createBiquadFilter();MUS.bedF.type='lowpass';MUS.bedF.frequency.value=800;MUS.bedF.Q.value=.6;
+  MUS.bedG=a.createGain();MUS.bedG.gain.value=.25;
+  var s=a.createBufferSource();s.buffer=B.dread;s.loop=true;s.loopStart=MUS.dOff;s.loopEnd=MUS.dOff+MUS_LOOP;
+  s.connect(MUS.bedF);MUS.bedF.connect(MUS.bedG);MUS.bedG.connect(MUS.lp);s.start(a.currentTime+.05,MUS.dOff);
+ }
+ if(B.chase){
+  MUS.cOff=musLead(B.chase,0);
+  MUS.chF=a.createBiquadFilter();MUS.chF.type='lowpass';MUS.chF.frequency.value=1200;MUS.chF.Q.value=.7;
+  MUS.chG=a.createGain();MUS.chG.gain.value=.3;MUS.chF.connect(MUS.chG);MUS.chG.connect(MUS.lp);
+ }
+ MUS.st=2;
+}
+/* Move an audio parameter toward v, without queueing a new ramp every frame for tiny changes. */
+function musSet(k,p,v,tau){var o=MUS.set[k];if(o!==undefined&&Math.abs(o-v)<=Math.abs(v)*.03+.002)return;MUS.set[k]=v;p.setTargetAtTime(v,AC.currentTime,tau)}
+function musChase(on){
+ var a=AC,t=a.currentTime;
+ if(on){if(MUS.src||!MUS.buf.chase)return;
+  var s=a.createBufferSource(),g=a.createGain();s.buffer=MUS.buf.chase;s.loop=true;s.loopStart=MUS.cOff;s.loopEnd=MUS.cOff+MUS_BAR;
+  s.playbackRate.value=.9;g.gain.value=1;s.connect(g);g.connect(MUS.chF);s.start(t+.02,MUS.cOff);MUS.src={s:s,g:g};delete MUS.set.rate;
+ }else if(MUS.src){var o=MUS.src;MUS.src=null;o.g.gain.setTargetAtTime(0,t,.7);try{o.s.stop(t+4)}catch(e){}}
+}
+/* Stingers come out of the score itself: a hit at 0:14.3 when it spots you, the closing swell when the exit opens. */
+function musSting(at,dur,gain){
+ if(!MUS.buf.dread)return;var a=AC,t=a.currentTime,s=a.createBufferSource(),g=a.createGain();
+ s.buffer=MUS.buf.dread;g.gain.setValueAtTime(gain,t);g.gain.setValueAtTime(gain,t+dur-.6);g.gain.linearRampToValueAtTime(.0001,t+dur);
+ s.connect(g);g.connect(MUS.lp);s.start(t,MUS.dOff+at,dur);
+}
+function musLevel(){MUS.hold=0;MUS.ci=0;MUS.wasChase=false;MUS.wasSpot=false;if(MUS.st===2)musChase(false)}
+function musUpdate(dt){
+ if(MUS.st!==2)return;
+ var live=state==='play'&&!pro,paused=(state==='menu'||state==='sub')&&modalFrom==='play'&&!pro;
+ MUS.stabCd=Math.max(0,MUS.stabCd-dt);
+ var hot=0,spot=false,dNear=99,i,e,d;
+ if(live){
+  for(i=0;i<enemies.length;i++){e=enemies[i];if(e.sv||e.hp<=0)continue;d=Math.hypot(e.x-P.x,e.z-P.z);
+   if(isHunterE(e)&&d<dNear)dNear=d;
+   var on=false;
+   if(isHunterE(e)&&SURV())on=!!e.spotted||e.st==='windup'||e.st==='lunge';
+   else if(e.alert&&!e.hunter&&d<12)on=e.boss||d<4||los(e.x,e.z,P.x,P.z);
+   if(e.boss&&e.alert&&d<24)on=true;
+   if(on){hot=Math.max(hot,.5+.5*clamp(1-(d-3)/15,0,1));if(e.spotted)spot=true}
+  }
+  if(P.ent&&svRef){d=Math.hypot(svRef.x-P.x,svRef.z-P.z);if(d<18)hot=Math.max(hot,1-d/24)}
+  if(P.hidden||P.zone){hot=0;spot=false}
+  if(chasing)hot=Math.max(hot,.8);
+  if(P.monster)hot=1;
+  if(spot&&!MUS.wasSpot&&MUS.stabCd<=0){musSting(14.3,3,.5);MUS.stabCd=25}
+  if((chasing&&!MUS.wasChase)||(P.monster&&!MUS.wasMon))musSting(136.9,8,.45);
+  MUS.wasSpot=spot;MUS.wasChase=chasing;MUS.wasMon=!!P.monster;
+ }
+ var hidNear=live&&!!P.hidden&&dNear<6;if(hidNear)hot=0;
+ if(live){if(hot>0){MUS.hold=6;MUS.ci=Math.max(hot,MUS.ci-dt*.15)}else{MUS.hold=hidNear?0:Math.max(0,MUS.hold-dt);MUS.ci=Math.max(.35,MUS.ci-dt*.1)}}
+ var chaseOn=live?MUS.hold>0:paused&&!!MUS.src;
+ musChase(chaseOn);
+ var T=live?Math.max(P.pan||0,chaseOn?MUS.ci*.7:0):0;
+ if(MUS.bedG){musSet('bg',MUS.bedG.gain,hidNear?.03:.25+.4*T,hidNear?.4:.8);musSet('bf',MUS.bedF.frequency,800*Math.pow(9,T),.6)}
+ if(MUS.chG&&chaseOn){var I=MUS.ci;musSet('cg',MUS.chG.gain,.2+.32*I,.3);musSet('cf',MUS.chF.frequency,900*Math.pow(9,I),.3);
+  if(MUS.src)musSet('rate',MUS.src.s.playbackRate,.9+.1*I,1.2)}
+ var duck=(phone.s==='call'?.5:1)*(scare?.4:1)*(paused?.4:1);
+ var vol=(live||paused?1:0)*cfg.mus*duck;
+ musSet('bus',MUS.bus.gain,vol,state==='dead'||state==='gore'?.05:live||paused?.5:.8);
+ musSet('lp',MUS.lp.frequency,P.hidden&&live?450:paused?1100:20000,.25);
 }
 
 /* ---------- data ---------- */
@@ -1314,7 +1411,7 @@ var chaseGlitch=0;
 function levelSeed(L){return Math.floor(Math.random()*4e9)}
 function startLevel(L){
  dl=clamp(L,1,TOTAL);pl=plan(dl);if(SURV())pl.boss=false;
- resetSurvivalState();
+ resetSurvivalState();musLevel();
  var bio=biomeOf(dl);
  if(bio==='mirror')buildMirror();else buildLevel(pl,levelSeed(dl));
  setBiomeFog();
@@ -1970,6 +2067,7 @@ function renderSettings(){
  chk('calm','Reduce flashing and shaking','Softer scares: no white strobing, no screen shake.');
  chk('vhs','VHS filter','Static and scanlines over the picture.');
  rng('vol','Volume','Screams are loud. Start low.',0,1,.05,function(){setVol();audio();sfx('beep')});
+ rng('mus','Music','The score swells when it is close. Drums start when it hunts you.',0,1,.05,function(){audio()});
  rng('sens','Look sensitivity','',.4,2.2,.1);
 }
 
@@ -3975,7 +4073,7 @@ function frame(now){
  requestAnimationFrame(frame);
  var dt=Math.min(.05,(now-last)/1000);last=now;
  if(freeze>0)freeze-=dt;
- fxUpdate(dt);
+ fxUpdate(dt);musUpdate(dt);
  if(state==='play'&&freeze<=0){
   update(dt);
   if(state==='play'){
