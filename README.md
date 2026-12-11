@@ -121,11 +121,23 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
 
 - **Scavenger hunts.** The items and places each floor asks for change every run.
 - **Hiding.** Press `H` at a locker. If the monster saw you get in, it will come for you. Hold `Space` to hold your breath when it is close.
-- **Noise.** Walking is quiet and sprinting is not. A thrown bottle (`B`) shatters where it lands and pulls the monster toward the sound.
+- **Footsteps and noise.** Every step makes a sound you can hear, and so can the monsters. Walking carries about 7 m, sprinting about 16 m. Hold `X` to sneak at half speed, which barely carries, or push the phone stick only a little. A thrown bottle (`B`) shatters where it lands and pulls the monster toward the sound.
 - **Scanner** (`G`). Shows what you need, where the monster is and which figures are mimics, for a few seconds. Everything on the floor hears the ping.
 - **Radio** (`V`). The static ticks faster near objectives and anomalies. The monster can hear it too.
 - **Flashlight** (`L`). Uses battery and lets the monster see you from farther away.
 - **Supplies.** Batteries, almond water (`Z` to drink) and bottles.
+- **Crafting.** Every level has scrap metal, wire and duct tape lying around, and a crafting table. Press `H` at the table to build:
+
+  | Item | Cost | What it does |
+  |---|---|---|
+  | Pipe Club | 3 scrap, 1 tape | Melee. In Survival: 6 uses, staggers for 2 s |
+  | Rebar Spear | 4 scrap, 1 wire, 2 tape | Longer, stronger melee. In Survival: 8 uses, staggers for 2.6 s |
+  | Nail Gun | 4 scrap, 2 wire | Ranged. In Survival: 10 shots, staggers for 1.6 s |
+  | Pipe Shotgun | 6 scrap, 2 wire, 2 tape | Strongest. In Survival: 5 shots, staggers for 3.2 s, and the whole floor hears it |
+  | Flare | 1 scrap, 1 wire | Throw with `T`. Blinds hunters near it and calms Smilers |
+  | Battery Pack | 2 wire, 1 tape | +40% battery |
+
+  In Classic, crafted weapons are real weapons whose damage grows the deeper you are. In Survival they still cannot kill anything. A hit staggers the monster, every use makes noise, and they break after their last use.
 - **Mimics.** Some figures in the dark are survivors who answer when you call out and give you supplies. Others only repeat what you say. Some phone calls come from callers whose names are slightly wrong, and they will send you toward the monster.
 
 ## Sound and music
@@ -155,7 +167,9 @@ Music volume has its own slider in Settings, separate from the main volume.
 | `V` | Radio |
 | `L` | Flashlight |
 | `B` | Throw a bottle |
+| `X` | Sneak (hold) |
 | `Z` | Drink almond water |
+| `T` | Throw a flare |
 | `F` | Class special |
 | `C` | Answer the phone |
 | `1` to `3` | Switch character |
