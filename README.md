@@ -150,6 +150,33 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
   In Classic, crafted weapons are real weapons whose damage grows the deeper you are. In Survival they still cannot kill anything. A hit staggers the monster, every use makes noise, and they break after their last use.
 - **Mimics.** Some figures in the dark are survivors who answer when you call out and give you supplies. Others only repeat what you say. Some phone calls come from callers whose names are slightly wrong, and they will send you toward the monster.
 
+## The chase and the atmosphere
+
+**The exit chase.** When the way out opens, by finishing a floor's tasks, powering the elevator or killing the monster in Classic, everything on the floor comes for you. Three to six creatures crawl out of the dark behind you over a few seconds, depending on difficulty. The lights die one by one behind them. They jerk and shudder instead of walking, a little slower than your walk and a lot slower than your sprint, and each hit tears into you. Lockers will not save you, because there is no time to hide. When you reach the glitch in the wall, you stumble, sink into the floor, cut to black while the footsteps ring on, and drop into the next level from above.
+
+**Camera and body**
+- A camcorder's drift, even when you stand still.
+- Hold `Tab` (or the BACK button) to look behind you. The edges of the picture blur while you do.
+- Run out of stamina and you double over, staring at the carpet and breathing hard, while something might be coming.
+- The closer it gets, the harder you breathe. At high panic your flashlight slips and flickers.
+- VHS tracking bars and colour bleed roll across the picture when a creature comes into view, sees you or charges.
+- Your own shadow trails a little behind you on the walls in dark levels, and now and then it is not standing the way you are.
+
+**The building**
+- Overhead lights die one by one down the hall toward you.
+- A ceiling tile rattles, lifts and sags, as if something crawls above it.
+- A doorway that was not there before appears behind you.
+- A swivel chair spins and a wet floor sign tips over a second or two after you walk past.
+- Wallpaper slowly bulges out and back like breathing. Sometimes the carpet ripples like water under your feet.
+- Unplugged CRT TVs loop static, an eye, a hallway and a message. The first time you notice one, the camera holds on it a little too long, and it turns to face you.
+- Some dead ends hold a room turned on its side, with carpet on the wall, lights on another wall and a door opening out of the floor.
+- Hotel and office corridors have rows of doors. Most open onto a blank wall. One opens onto nothing, and if you step in, you fall to another part of the floor.
+
+**Things that are not quite people**
+- A dark figure far down a hallway glides toward you, shaking side to side, then is gone.
+- Mannequins only move when you are not looking, in stiff, jerky steps.
+- Stare at a Smiler too long and the picture starts to bend. It also starts to get interested.
+
 ## Sound and music
 
 All sound effects and each floor's ambience (hum, chalk, crackling wax, wind, a ticking clock, dripping water) are synthesized with the Web Audio API.
@@ -180,6 +207,7 @@ Music volume has its own slider in Settings, separate from the main volume.
 | `X` | Sneak (hold) |
 | `Z` | Drink almond water |
 | `T` | Throw a flare |
+| `Tab` | Look behind you (hold) |
 | `F` | Class special |
 | `C` | Answer the phone |
 | `1` to `3` | Switch character |
