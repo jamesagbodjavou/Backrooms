@@ -72,14 +72,26 @@ The game needs WebGL and Web Audio, which every current version of Chrome, Edge,
 
 ## Floors
 
-| Floor | Area | Notes |
+The floors follow the Backrooms community canon: numbered levels you reach by no-clipping. When a floor's tasks are done, a wall starts to glitch. Walk into it to no-clip to the next level. Now and then you no-clip somewhere nobody has written down.
+
+| Floor | Level | Notes |
 |---|---|---|
-| 1, 2, 4, 10 | The Lobby | Yellow wallpaper. Floors 2 and 10 have the storage closet. Floors 4 and 10 have the elevator. |
-| 3, 7 | The Looping Classrooms | Every door says 104, and some corridors loop back on themselves. Floor 7 has the elevator. |
-| 5, 9 | The Candle Works | A dark factory full of candles. Your light helps you see and helps it find you. |
-| 6 | The Painted Field | Sky and grass painted on the walls. Some doors are painted on. One is real. |
-| 8 | The Mirror House | Your house, flipped, on an empty street. Pictures, lamps, streetlights and parked cars change when you look away. |
-| 11 to 15 | The Pool Rooms | Tile and water. If you fall in, you drown. |
+| 1 | Level 0, The Lobby | Open mono-yellow rooms, wet carpet, low drop ceilings and the buzz of the lights. Almost nothing lives here. Has the storage closet. |
+| 2 | Level 1, Habitable Zone | Concrete warehouse halls, fog, puddles and supply crates. Hounds and Smilers. |
+| 3 | Level 2, Pipe Dreams | Narrow, hot pipe tunnels lit only by your flashlight. Smilers wait in the dark. |
+| 4 | Level 3, Electrical Station | Brick tunnels, humming machinery and sparks. The Light Eater moves when the lights fail. Has the elevator. |
+| 5 | Level 4, Abandoned Office | Empty cubicles. Facelings stand around and leave you alone. A Hound does not. Has the elevator and the storage closet. |
+| 6 | Level 5, Terror Hotel | Red carpet, sconces and room numbers that repeat. Some doors loop back on themselves. Has the elevator. |
+| 7 | Level 6, Lights Out | Total darkness. Your flashlight is the only light, and Smilers love light. |
+| 8 | Level 7, Thalassophobia | Dark water everywhere, and something in it. |
+| 9 | Level 8, Cave System | Rock caves. Something crawls on the ceiling. Has the storage closet. |
+| 10 | Level 9, The Suburbs | Your house, flipped, on an empty street. Pictures, lamps, streetlights and parked cars change when you look away. |
+| 11 | Level 10, Field of Wheat | A wheat maze under a grey sky. |
+| 12 | Level Fun =) | Balloons, confetti and Partygoers. Do not join the party. |
+| 13 | Level 37, The Poolrooms | Warm water and soft light, and nothing hunting you. Has the elevator. |
+| 14 | Level !, Run For Your Life | Red emergency lights. The exit is open from the start, and something is right behind you. |
+| 15 | Level 37, the deep end | The Poolrooms again, and this time something is in the water. |
+| Sometimes | Level ??? | An unlisted level: the Looping Classrooms, the Candle Works or the Painted Field. |
 
 ### Special rooms
 
@@ -88,15 +100,22 @@ The game needs WebGL and Web Audio, which every current version of Chrome, Edge,
 
 ## Monsters
 
-| Floors | Monster | Behavior |
+| Where | Entity | Behavior |
 |---|---|---|
-| Lobby | The Bacteria | Rises from mold, stalks, stops to scan, then lunges. |
-| Lobby, floor 10 | The Light Eater | Frozen while the lights are on. Moves fast when they flicker out. |
-| Classrooms | The Substitute | Moves only when you are not looking at it. |
-| Candle Works | The Wick | Crawls on the ceiling and drops when it is close. Shining your light at it drives it back. |
-| Painted Field | The Painter | Slow, but skips ahead toward you once it has seen you. |
-| Mirror House | You | Something wearing your face. It appears when you are ready to leave. |
-| Pool Rooms | The Smiling Drowned | Wades through the water after you. |
+| Levels 1 and 4 | Hound | Chases anything that runs. Walk, and break its line of sight. |
+| Levels 1, 2, 6 and 8 | Smilers | A grin in the dark. Shine your light on one or run near it and it charges. Turn your light off and back away. |
+| Levels 2 and ??? | The Bacteria | Rises from mold, stalks, stops to scan, then lunges. In Classic mode it also hunts Level 0. |
+| Level 3 | The Light Eater | Frozen while the lights are on. Moves fast when they flicker out. |
+| Level 4 | Facelings | Faceless people who stand around. Harmless. |
+| Level 5 | The Concierge | Moves only when you are not looking at it. |
+| Level 8 | The Crawler | Crawls on the ceiling and drops when it is close. Shining your light at it drives it back. |
+| Level 9 | Skin-Stealer | Something wearing your face. It appears when you are ready to leave. |
+| Most levels | Skin-Stealers among the wanderers | Some people in the dark are real and answer you. Others only repeat you, then lunge. |
+| Level 10 | The Scarecrow | Slow, but skips ahead toward you once it has seen you. |
+| Level Fun =) | Partygoers | Yellow, smiling and fast. They want you to party. |
+| Level ! | It | Faster than you can walk. Do not stop. |
+| Levels 7 and 15 | The Smiling Drowned | Wades through the water after you. |
+| Level ??? | The Substitute, the Wick, the Painter | The classroom, candle and painted-field hunters. |
 
 ## Mechanics
 

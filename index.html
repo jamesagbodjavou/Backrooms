@@ -201,9 +201,9 @@ body.touch.surv #bbreath{right:calc(max(18px,env(safe-area-inset-right,0px)) + 9
 <div id="cut" hidden><canvas id="cutc" width="160" height="90"></canvas><div id="cutm"></div><div id="cutw"><div id="cutl"></div><div id="cutt"></div></div><small id="cuts">&#9656;&#9656;</small><button type="button" id="cutx" class="btn alt">Skip</button></div>
 
 <div class="ov" id="title"><div class="panel">
- <div class="tape">LEVEL 1 ▸ THE LOBBY<span class="ver">v0.0.1</span></div>
+ <div class="tape">LEVEL 0 ▸ THE LOBBY<span class="ver">v0.0.1</span></div>
  <h1>The Backrooms</h1>
- <p>You were walking through your house when suddenly you fell through the floor. You&rsquo;ve slipped out of reality. Endless yellow rooms, humming lights and damp carpet, fifteen floors deep. Classrooms that loop, a factory full of candles, a field that is only paint, a copy of your own house with nobody in it, and flooded pools below. Something hunts you on every floor. You cannot fight it. Scavenge what each floor asks for, hide, listen, and find the way out.</p>
+ <p>You were walking through your house when the floor stopped being there. You no-clipped out of reality, and now you are in the Backrooms: the buzz of fluorescent lights, the smell of old wet carpet, and mono-yellow rooms that go on for hundreds of millions of square miles. Level 0 is only the start. Below it are concrete halls, pipe tunnels, an empty hotel, total darkness, your own street with nobody on it, and the Poolrooms. Drink almond water. Do not trust anything that smiles in the dark. Find the glitch in the wall and no-clip deeper, until you find a way home.</p>
  <div class="warn">Contains sudden loud screams, flashing images and optional gore. Jumpscares, gore, flashing and volume and lethal scares can all be changed in Settings before you start. Some jumpscares can kill you.</div>
  <div class="row"><button class="btn" id="bCont" type="button" hidden>Continue</button><button class="btn alt" id="bSet0" type="button">Settings</button></div>
  <h3>Mode</h3>
@@ -342,7 +342,18 @@ function ambient(on){
  var g=a.createGain();g.gain.value=1;g.connect(master);var nodes=[],wind=null;
  function osc(type,f,vol,lp){var o=a.createOscillator(),gg=a.createGain(),fl=a.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=lp||700;gg.gain.value=vol;o.connect(fl);fl.connect(gg);gg.connect(g);o.start();nodes.push(o);return o}
  function nz(type,f,q,vol){var s=a.createBufferSource(),fl=a.createBiquadFilter(),gg=a.createGain();s.buffer=noiseBuf;s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;gg.gain.value=vol;s.connect(fl);fl.connect(gg);gg.connect(g);s.start();nodes.push(s);return {f:fl,g:gg}}
- if(b==='office'){osc('sawtooth',118,.05);osc('sawtooth',119.6,.05)}
+ if(b==='office'){osc('sawtooth',118,.065);osc('sawtooth',119.6,.065);osc('square',120,.008,2400);osc('square',240.5,.004,3200)}
+ else if(b==='habitable'){osc('sine',50,.08,200);nz('bandpass',300,.6,.03)}
+ else if(b==='pipes'){osc('sine',38,.12,160);nz('highpass',4500,.5,.015);nz('lowpass',220,.6,.06)}
+ else if(b==='electrical'){osc('square',60,.02,900);osc('sawtooth',120,.03,1400);nz('bandpass',2500,2,.01)}
+ else if(b==='cubicle'){osc('sine',60,.03,200);nz('lowpass',500,.5,.03)}
+ else if(b==='hotel'){osc('sine',110,.025,400);osc('sine',111.3,.025,400);osc('triangle',55,.03,200)}
+ else if(b==='dark'){nz('lowpass',120,.5,.015)}
+ else if(b==='deep'){osc('sine',36,.1,120);wind=nz('bandpass',380,.4,.04)}
+ else if(b==='cave'){wind=nz('lowpass',220,.5,.05)}
+ else if(b==='wheat'){wind=nz('bandpass',520,.5,.05)}
+ else if(b==='fun'){osc('sine',60,.02,200)}
+ else if(b==='run'){osc('sawtooth',55,.06,300)}
  else if(b==='classroom'){osc('sawtooth',100,.028,450);osc('sawtooth',100.7,.028,450);nz('bandpass',380,.8,.025)}
  else if(b==='candle'){osc('sine',41,.14,180);nz('lowpass',160,.6,.09);nz('highpass',5200,.6,.01)}
  else if(b==='meadow'){wind=nz('bandpass',520,.5,.05)}
@@ -484,7 +495,7 @@ var CREATURES=[
 ];
 var BOSS_NAMES=['The Pale Janitor','The Ceiling Choir','The Unlisted Host','The Dim Receptionist','The Long Weekend','The Last Tenant','The Wet Carpet','The Burnt Bulb','The Quiet Hallway','The Overnight Man','The Sixth Floor','The Fold In The Wall','The Smiling Gap','The Night Shift','The Humming'];
 var TOTAL=15,BACK=10;
-function isPool(L){return L>BACK}
+function isPool(L){var b=biomeOf(L);return b==='pool'||b==='deep'}
 var RAR=[['Common',1,'#bdb7a8'],['Fine',1.8,'#6fc07a'],['Rare',3.2,'#6f9fff'],['Epic',6,'#c27cf0'],['Mythic',1,'#ff4040']];
 var DIFF={
  easy:{key:'easy',label:'EASY',col:'#8be28b',hp:.6,dmg:.6,spd:.85,need:.7,chase:-1,scare:.6,xp:.8},
@@ -618,6 +629,28 @@ function updateRipples(dt){
  if(pl&&isPool(pl.L||1)&&state==='play'){ripAmb-=dt;if(ripAmb<=0){ripAmb=.5+Math.random()*.7;var px=Math.floor(P.x/S),pz=Math.floor(P.z/S),c=[],yy,xx;for(yy=pz-3;yy<=pz+3;yy++)for(xx=px-3;xx<=px+3;xx++)if(water[yy]&&water[yy][xx])c.push([xx,yy]);if(c.length){var w=c[Math.floor(Math.random()*c.length)];addRipple(w[0]*S+Math.random()*S,w[1]*S+Math.random()*S,.3,1.6,.35)}}}
 }
 function isWater(x,z){var cx=Math.floor(x/S),cz=Math.floor(z/S);return !!(water[cz]&&water[cz][cx])}
+function genLayout(k){if(k==='rooms')genRooms();else if(k==='caves')genCaves();else genMaze()}
+function pruneUnreached(){bfs();for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(grid[y][x]===0&&dist[y][x]<0)grid[y][x]=1}
+/* Level 0 and its kin: open, irregular rooms cut up by stray walls and pillars, not corridors */
+function genRooms(){
+ var x,y,k,i;grid=[];
+ for(y=0;y<N;y++){grid.push([]);for(x=0;x<N;x++)grid[y].push(y===0||x===0||y===N-1||x===N-1?1:0)}
+ var segs=Math.round(N*N/13);
+ for(k=0;k<segs;k++){var h=R()<.5,len=ri(2,7),sx=ri(2,N-3),sy=ri(2,N-3);
+  for(i=0;i<len;i++){var cx=h?sx+i:sx,cy=h?sy:sy+i;if(cx>N-2||cy>N-2)break;if(R()<.15)continue;grid[cy][cx]=1}}
+ for(k=0;k<N*N*.035;k++)grid[ri(2,N-3)][ri(2,N-3)]=1;
+ grid[1][1]=grid[1][2]=grid[2][1]=0;pruneUnreached();
+}
+function genCaves(){
+ var x,y,k;grid=[];
+ for(y=0;y<N;y++){grid.push([]);for(x=0;x<N;x++)grid[y].push(y===0||x===0||y===N-1||x===N-1||R()<.44?1:0)}
+ for(k=0;k<4;k++){var g2=grid.map(function(r){return r.slice()});
+  for(y=1;y<N-1;y++)for(x=1;x<N-1;x++){var c=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)c+=grid[y+dy][x+dx];g2[y][x]=c>=5?1:0}grid=g2}
+ for(y=1;y<4;y++)for(x=1;x<4;x++)grid[y][x]=0;
+ /* tunnel any pocket back to the start so most of the cave is reachable */
+ bfs();for(y=2;y<N-2;y+=3)for(x=2;x<N-2;x+=3)if(grid[y][x]===0&&dist[y][x]<0){var cx=x,cy=y;while(cx>1||cy>1){if(cx>1&&(cy<=1||R()<.5))cx--;else cy--;grid[cy][cx]=0}bfs()}
+ pruneUnreached();
+}
 function genMaze(){
  var x,y;grid=[];
  for(y=0;y<N;y++){grid.push([]);for(x=0;x<N;x++)grid[y].push(1)}
@@ -688,7 +721,7 @@ function buildLevel(pl,seed){
  decals.forEach(function(d){scene.remove(d.mesh)});decals.length=0;
  blocks.length=0;clearRipples();scene.fog.density=.07;
  var pool=isPool(pl.L||1);applyBiome(pl.L||1,pl.N);
- N=pl.N;setSeed(seed);genMaze();bfs();
+ N=BIO.n||pl.N;if(N%2===0)N++;setSeed(seed);genLayout(BIO.layout);bfs();
  water=[];for(y=0;y<N;y++){water.push([]);for(x=0;x<N;x++)water[y].push(false)}
  if(pool){var wc=[];for(y=1;y<N-1;y++)for(x=1;x<N-1;x++)if(grid[y][x]===0&&dist[y][x]>=4){var ho=grid[y][x-1]===0&&grid[y][x+1]===0&&grid[y-1][x]===1&&grid[y+1][x]===1,ve=grid[y-1][x]===0&&grid[y+1][x]===0&&grid[y][x-1]===1&&grid[y][x+1]===1;if(ho||ve)wc.push([x,y])}
   wc.sort(function(){return R()-.5});wc.forEach(function(c){if(R()>.55)return;var cx=c[0],cy=c[1];if(water[cy][cx-1]||water[cy][cx+1]||water[cy-1][cx]||water[cy+1][cx])return;var ok=true;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){if(water[cy+d[1]]&&water[cy+d[1]][cx+d[0]])ok=false});if(ok)water[cy][cx]=true})}
@@ -970,6 +1003,13 @@ function buildCrowbar(){
  var gl=new THREE.Mesh(new THREE.CircleGeometry(.75,20),new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,opacity:.2,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.y=.03;g.add(gl);
  return g;
 }
+function buildNoclip(){
+ var g=new THREE.Group(),h=Math.min(CH,3.4),m=new THREE.Mesh(new THREE.PlaneGeometry(2.2,h),new THREE.MeshBasicMaterial({map:staticTex,transparent:true,opacity:.85,side:THREE.DoubleSide,fog:false}));
+ m.position.y=h/2;g.add(m);var m2=m.clone();m2.rotation.y=Math.PI/2;g.add(m2);
+ var gl=new THREE.Mesh(new THREE.CircleGeometry(1.4,20),new THREE.MeshBasicMaterial({color:0xc27cf0,transparent:true,opacity:.18,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.y=.03;g.add(gl);
+ return g;
+}
+function noclipFx(){fadeFlash(.5);noise(.7,.35,6000,300,.6);tone('square',80,2400,.5,.12);chaseGlitch=.6;toast('You no-clipped.','#c27cf0')}
 function buildPortal(col){
  var g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:col});
  function part(w,h,d,x,y){var b=new THREE.Mesh(bgeo(w,h,d),m);b.position.set(x,y,0);g.add(b)}
@@ -1347,7 +1387,7 @@ function addThing(kind,x,z){
  var mesh;
  if(kind==='chest')mesh=buildChest(false);
  else if(kind==='mythic')mesh=buildChest(true);
- else if(kind==='portal')mesh=buildPortal(0xc27cf0);
+ else if(kind==='portal')mesh=buildNoclip();
  else if(kind==='exit')mesh=buildPortal(0x40ff80);
  else if(kind==='door')mesh=buildDoor();
  else if(kind==='crowbar')mesh=buildCrowbar();
@@ -1410,6 +1450,25 @@ var chaseGlitch=0;
 
 /* ---------- level flow ---------- */
 function levelSeed(L){return Math.floor(Math.random()*4e9)}
+var LEVEL_LINES={
+ office:'Level 0. The Lobby. Mono-yellow wallpaper, wet carpet and the buzz of the lights, for hundreds of millions of square miles. They say almost nothing lives here. Find what you need and look for a wall that does not sit right. That is how you no-clip out.',
+ habitable:'Level 1. Concrete and fog. Supplies turn up in crates down here. Hounds hunt on this level. Walk. Do not run.',
+ pipes:'Level 2. Pipe Dreams. It is hot and the tunnels are tight. Smilers wait in the dark. If you see a grin, kill your light and back away.',
+ electrical:'Level 3. The Electrical Station. The machines are loud. When the lights go out, the Light Eater moves.',
+ cubicle:'Level 4. An abandoned office. Water coolers sometimes hold almond water. The faceless ones are Facelings. Leave them be.',
+ hotel:'Level 5. The Terror Hotel. Room numbers repeat. Something in a uniform walks these halls.',
+ dark:'Level 6. Lights Out. There is no light here but yours. Smilers love light. Use it as little as you can.',
+ deep:'Level 7. Water everywhere, and something under it. Stay on the tiles.',
+ cave:'Level 8. A cave system. Something crawls on the ceiling. Your light keeps it off you.',
+ mirror:'Level 9. The Suburbs. It is your house, backwards, and nobody is home. Look around. Something is wrong with it.',
+ wheat:'Level 10. A field of wheat under a grey sky that never changes.',
+ fun:'Level Fun. You can hear a party. If they see you, they will want you to join. Do not join.',
+ pool:'Level 37. The Poolrooms. Warm water, soft light, and nothing at all. It is the calmest place down here. That is what scares me.',
+ run:'Level ! Run. Do not stop running.',
+ classroom:'I do not know this level. Nobody has written it down. Classrooms, and every door says 104.',
+ candle:'I do not know this level. A factory full of candles. It is dark in here.',
+ meadow:'I do not know this level. Sky and grass, but it is all paint.'
+};
 function startLevel(L){
  dl=clamp(L,1,TOTAL);pl=plan(dl);if(SURV())pl.boss=false;
  resetSurvivalState();musLevel();
@@ -1437,10 +1496,10 @@ function startLevel(L){
  saveNow();document.body.classList.toggle('surv',SURV());
  FLICK.on=enemies.some(function(e){return e.kind==='flick'});
  if(!$('hud').hidden||state==='play')ambient(true);
- toast('LEVEL '+dl+' · '+BIOME_NAME[bio],'#e6d97a');
+ toast(levelTag(dl),'#e6d97a');
  var m0=enemies.filter(isHunterE)[0];if(m0&&m0.c.tip)guide(m0.c.tip,'tip'+m0.c.id);
  if(SURV()){
-  guide(MIRROR?'This is your house. It is backwards, and nobody is home. Look around. Something is wrong with it.':'You cannot fight it. Find what this floor wants, and the way out opens. If it sees you, break its line of sight and hide.');
+  guide(LEVEL_LINES[bio]||'You cannot fight it. Find what this floor wants, and the way out opens. If it sees you, break its line of sight and hide.','lv'+bio);
   if(dl===1)guide('I am the Surveyor. Move with WASD and Shift. H uses things and hides you in lockers. G scans. It makes noise. L is your light.');
   if(ELEV)guide('There is an elevator on this floor. It needs power, and the panel lies. Look for a maintenance note.','elev'+dl);
   if(CLOSET)guide('That storage closet is too small for a door that heavy. Go in. Read the signs on the landings.','closet'+dl);
@@ -1454,15 +1513,16 @@ function startLevel(L){
  if(bio==='candle')guide('A candle factory. It is dark in here. Your light helps you, and it helps it see you.','bio_candle');
  if(bio==='meadow')guide('Sky and grass, but it is paint. Some of the doors on the walls are painted on. One is not.','bio_meadow');
  if(allowed(dl).some(function(c){return c.kind==='freeze'})&&!SURV())guide('Some of them only move when you are not looking. Face them.','freeze');
- if(dl===BACK+1){guide('The carpet is gone. There is only tile, and water in the gaps. If you fall in the water, you die. Stay on the platforms, and hold Control to jump across. It is still hunting you.','pool')}
- if(dl===BACK)guide('This is the last of the yellow rooms. I have never been past it. Whatever is after this, I will be right here on the phone.','lastyellow');
+ if(biomeOf(dl)==='pool'&&dl===13){guide('The carpet is gone. There is only tile, and water in the gaps. If you fall in the water, you die. Stay on the platforms, and hold Control to jump across. It is still hunting you.','pool')}
+ if(dl===11)guide('I have never been this deep. Whatever is after this, I will be right here on the phone.','lastyellow');
  if(dl===5&&!SURV()){guide('Level 5. The Boiled One has 900 health and it is angry.');playCut('boiled')}
  else if(dl>1&&Math.random()<.3)jumpscare('face');
 }
 function nextLevel(){
- if(dl>=TOTAL){endGame(true);return}
+ if(dl>=TOTAL){DETOUR=null;endGame(true);return}
  healP(P.maxHp*.25);chars.forEach(function(ch){ch.hp=Math.min(maxHpOf(ch),ch.hp+maxHpOf(ch)*.15)});
- startLevel(dl+1);
+ noclipFx();var next=dl+1;DETOUR=(!DETOUR&&next>2&&next<TOTAL-1&&BIOME_OF[next-1]!=='run'&&Math.random()<.16)?DETOURS[Math.floor(Math.random()*DETOURS.length)]:null;DETOUR_L=next;
+ startLevel(next);
 }
 /* ---------- grinning portrait, drawn once per seed, used by every jumpscare ---------- */
 var portraits={},portraitN=0;
@@ -2333,17 +2393,34 @@ var BIOME_MON={
  flick:{id:'lighteater',name:'The Light Eater',hp:900,spd:7.5,dmg:28,size:1.9,col:0x08080a,col2:0xfff6c8,kind:'flick',look:'bars',hunts:true,
   tip:'The Light Eater only moves when the lights go out. When they flicker, get out of its line. When they come back, it freezes.'}
 };
+var HUNTERS={
+ office:'none',
+ habitable:{id:'hound',name:'Hound',hp:700,spd:4.3,dmg:24,size:1.2,col:0x2a2622,col2:0xd8d0b0,kind:'lunge',look:'crawl',hunts:true,
+  tip:'Hounds. They chase anything that runs. Walk. If one sees you, break its line of sight and find a locker.'},
+ cubicle:{id:'hound',name:'Hound',hp:700,spd:3.9,dmg:22,size:1.2,col:0x2a2622,col2:0xd8d0b0,kind:'lunge',look:'crawl',hunts:true,
+  tip:'There is a Hound in the cubicles. The faceless people are Facelings. They will not hurt you. The Hound will.'},
+ electrical:null,hotel:null,dark:'none',cave:null,wheat:null,fun:null,run:null
+};
+HUNTERS.electrical=BIOME_MON.flick;
+HUNTERS.hotel={id:'concierge',name:'The Concierge',hp:900,spd:3.3,dmg:26,size:2.2,col:0x1a0808,col2:0xe8d8b0,kind:'freeze',look:'tall',hunts:true,tip:'The Concierge only moves when nobody is watching it. If you see it, keep your eyes on it and back away.'};
+HUNTERS.cave={id:'crawler',name:'The Crawler',hp:800,spd:4,dmg:24,size:1.2,col:0x5a4a3a,col2:0x201008,kind:'wick',look:'crawl',hunts:true,tip:'Something crawls on the cave ceiling. It hates light. Shine your flashlight right at it and it backs off.'};
+HUNTERS.wheat={id:'scarecrow',name:'The Scarecrow',hp:900,spd:2.5,dmg:26,size:1.9,col:0x6a5030,col2:0x2a2016,kind:'blink',look:'noface',hunts:true,tip:'The Scarecrow is not on its post. It is slow, but once it sees you it skips ahead. Never let it keep you in sight.'};
+HUNTERS.fun={id:'partygoer',name:'Partygoer',hp:800,spd:4.6,dmg:28,size:1,col:0xf2d22e,col2:0x111111,kind:'lunge',look:'tv',hunts:true,human:true,face:'=)',tip:'Partygoers. If they find you, they want to party. Do not let them. Do not eat the cake.'};
+HUNTERS.run={id:'it',name:'It',hp:9000,spd:6.4,dmg:40,size:2.4,col:0x050505,col2:0xff2020,kind:'lunge',look:'tall',hunts:true,tip:'RUN. The exit is already open. Do not stop. Do not look back.'};
 function isHunterE(e){return !!(e&&e.c&&(e.c.stalk||e.c.hunts))&&!e.hunter}
 function biomeMon(){
+ var b=biomeOf(dl);
+ if(b==='pool'&&dl<TOTAL&&SURV())return 'none';
  if(isPool(dl))return null;
- if(MIRROR)return {id:'you',name:'You',hp:900,spd:3.7,dmg:26,size:1,col:0x4a7ab8,col2:0x222222,kind:'lunge',look:'tv',hunts:true,human:true,tip:'It looks like you. It moves like you. It does not stop.'};
- if(dl===10)return BIOME_MON.flick;
- return BIOME_MON[biomeOf(dl)]||null;
+ if(HUNTERS[b]==='none')return SURV()?'none':null;
+ if(HUNTERS[b])return HUNTERS[b];
+ if(MIRROR)return {id:'you',name:'Skin-Stealer',hp:900,spd:3.7,dmg:26,size:1,col:0x4a7ab8,col2:0x222222,kind:'lunge',look:'tv',hunts:true,human:true,tip:'A Skin-Stealer. It is wearing your face. It does not stop.'};
+ return BIOME_MON[b]||null;
 }
 function mkStalker(q){
- var bm=biomeMon();
+ var bm=biomeMon();if(bm==='none')return null;
  if(bm){var be=spawnEnemy(bm,q.x,q.z);be.alert=true;be.hp=be.max=Math.round(be.max*2.2);
-  if(bm.human){scene.remove(be.mesh);be.mesh=buildHuman(0x4a7ab8,false);be.mesh.position.set(q.x,0,q.z);scene.add(be.mesh);be.mats=[]}
+  if(bm.human){scene.remove(be.mesh);be.mesh=buildHuman(bm.col,false);if(bm.face){var fp=plate(be.mesh,.42,.3,textTex([bm.face],64,48,'#f2d22e','#111111','bold 30px monospace'),0,1.84,.27)}be.mesh.position.set(q.x,0,q.z);scene.add(be.mesh);be.mats=[]}
   return be}
  var base=isPool(dl)?POOL_MON:pickStalker(dl);
  var c=isPool(dl)?base:{id:'bacteria',name:'The Bacteria',hp:base.hp,spd:base.spd,dmg:base.dmg,size:2.1,col:0x040405,col2:0x0b0b0d,kind:'lunge',look:'bact',stalk:true};
@@ -3103,10 +3180,13 @@ function SURV(){return runMode==='survival'}
 var RES={bat:100,water:1,bottle:1},LIGHT={on:true},RADIO_ON=false;
 
 /* ---------- which floor looks like what ---------- */
-var BIOME_OF=['office','office','classroom','office','candle','meadow','classroom','mirror','candle','office','pool','pool','pool','pool','pool'];
-var LEVEL_FEAT={2:{closet:1},4:{elev:1},6:{closet:1},7:{elev:1},9:{closet:1},10:{elev:1,closet:1},12:{elev:1},14:{elev:1}};
-var BIOME_NAME={office:'THE LOBBY',classroom:'THE LOOPING CLASSROOMS',candle:'THE CANDLE WORKS',meadow:'THE PAINTED FIELD',mirror:'THE MIRROR HOUSE',pool:'THE POOL ROOMS'};
-function biomeOf(L){return BIOME_OF[clamp(L||1,1,TOTAL)-1]}
+var BIOME_OF=['office','habitable','pipes','electrical','cubicle','hotel','dark','deep','cave','mirror','wheat','fun','pool','run','pool'];
+var LV_NUM=['0','1','2','3','4','5','6','7','8','9','10','Fun =)','37','!','37'];
+var DETOUR=null,DETOUR_L=0,DETOURS=['classroom','candle','meadow'];
+var LEVEL_FEAT={1:{closet:1},4:{elev:1},5:{elev:1,closet:1},6:{elev:1},9:{closet:1},13:{elev:1}};
+var BIOME_NAME={office:'THE LOBBY',habitable:'HABITABLE ZONE',pipes:'PIPE DREAMS',electrical:'ELECTRICAL STATION',cubicle:'ABANDONED OFFICE',hotel:'TERROR HOTEL',dark:'LIGHTS OUT',deep:'THALASSOPHOBIA',cave:'CAVE SYSTEM',mirror:'THE SUBURBS',wheat:'FIELD OF WHEAT',fun:'',pool:'THE POOLROOMS',run:'RUN FOR YOUR LIFE',classroom:'THE LOOPING CLASSROOMS',candle:'THE CANDLE WORKS',meadow:'THE PAINTED FIELD'};
+function biomeOf(L){if(DETOUR&&L===DETOUR_L&&L===dl)return DETOUR;return BIOME_OF[clamp(L||1,1,TOTAL)-1]}
+function levelTag(L){if(DETOUR&&L===DETOUR_L&&L===dl)return 'LEVEL ??? \u00b7 '+BIOME_NAME[DETOUR];var n=LV_NUM[clamp(L||1,1,TOTAL)-1],b=BIOME_OF[clamp(L||1,1,TOTAL)-1];return 'LEVEL '+n+(BIOME_NAME[b]?' \u00b7 '+BIOME_NAME[b]:'')}
 function featOf(L){return LEVEL_FEAT[L]||{}}
 
 /* ---------- textures for the new biomes (all painted on canvases) ---------- */
@@ -3146,19 +3226,63 @@ function grass(){var Z=48,c=document.createElement('canvas');c.width=c.height=Z;
  for(var k=0;k<60;k++){x.fillStyle='rgba(20,80,20,.45)';x.fillRect(Math.random()*Z,Math.random()*Z,1,3)}return mkTex(c)}
 function skyCeil(){var Z=64,c=document.createElement('canvas');c.width=c.height=Z;var x=c.getContext('2d');
  for(var i=0;i<Z;i++)for(var j=0;j<Z;j++){var n=(Math.random()-.5)*6;x.fillStyle=rgbs(120+n,180+n,240+n);x.fillRect(i,j,1,1)}cloud(x,20,22,7);cloud(x,48,46,5);return mkTex(c)}
+function noiseCanvas(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');for(var j=0;j<h;j++)for(var i=0;i<w;i++){x.fillStyle=fn(i,j,(Math.random()-.5));x.fillRect(i,j,1,1)}return {c:c,x:x}}
+function concWall(dark){return wallCanvas(function(x,W,H,fl){
+ for(var j=0;j<H;j++)for(var i=0;i<W;i++){var n=(Math.random()-.5)*14,b=dark?34:118,seam=i===0||j%64===0?-14:0;x.fillStyle=rgbs(b+n+seam,b+n+seam,b+4+n+seam);x.fillRect(i,j,1,1)}
+ for(var k=0;k<6;k++){var dx=Math.random()*W;x.fillStyle=dark?'rgba(0,0,0,.4)':'rgba(60,56,48,.25)';x.fillRect(dx,H-fl-120+Math.random()*40,2+Math.random()*3,60+Math.random()*80)}
+ x.fillStyle=dark?'#151515':'#5a5a5a';x.fillRect(0,40,W,3);
+})}
+function concFloor(wet){var o=noiseCanvas(48,48,function(i,j,r){return rgbs(92+r*20,92+r*20,96+r*20)});if(wet)for(var k=0;k<4;k++){o.x.fillStyle='rgba(40,52,62,.45)';o.x.beginPath();o.x.ellipse(Math.random()*48,Math.random()*48,4+Math.random()*8,2+Math.random()*5,0,0,6.283);o.x.fill()}return mkTex(o.c)}
+function pipeWall(){return wallCanvas(function(x,W,H,fl){
+ for(var j=0;j<H;j++)for(var i=0;i<W;i++){var n=(Math.random()-.5)*10,pan=(i%36===0||j%48===0)?-16:0;x.fillStyle=rgbs(58+n+pan,64+n+pan,62+n+pan);x.fillRect(i,j,1,1)}
+ [[60,9,'120,70,40'],[84,6,'90,96,100'],[150,12,'110,60,34']].forEach(function(p){var y0=p[0];for(var t=0;t<p[1];t++){var sh=Math.sin(t/p[1]*3.14);x.fillStyle='rgba('+p[2].split(',').map(function(v){return Math.round(v*(.6+.6*sh))}).join(',')+',1)';x.fillRect(0,y0+t,W,1)}});
+ for(var k=0;k<5;k++){x.fillStyle='rgba(120,60,20,.35)';x.fillRect(Math.random()*W,70,2,30+Math.random()*60)}
+})}
+function grate(){var o=noiseCanvas(16,16,function(i,j,r){var g=i%4===0||j%4===0;return g?rgbs(40+r*10,40+r*10,40+r*10):rgbs(80+r*20,78+r*20,72+r*20)});return mkTex(o.c)}
+function officeWall(){return wallCanvas(function(x,W,H,fl){for(var j=0;j<H;j++)for(var i=0;i<W;i++){var n=(Math.random()-.5)*8;x.fillStyle=rgbs(196+n,190+n,172+n);x.fillRect(i,j,1,1)}x.fillStyle='#5a5a58';x.fillRect(0,H-fl-10,W,10);x.fillStyle='rgba(120,110,80,.2)';x.fillRect(Math.random()*W,H-fl-180,3,90)})}
+function blueCarpet(){var o=noiseCanvas(32,32,function(i,j,r){var f=((i>>2)+(j>>2))%2?4:-4;return rgbs(70+r*24+f,78+r*24+f,96+r*24+f)});return mkTex(o.c)}
+function hotelWall(){return wallCanvas(function(x,W,H,fl){
+ for(var j=0;j<H;j++){var hgt=(H-j-fl)/(H-fl);for(var i=0;i<W;i++){var n=(Math.random()-.5)*10,dm=((i+j*2)%24<2||(i-j*2+480)%24<2)?26:0;
+  x.fillStyle=hgt<.3?rgbs(60+n,34+n,22+n):rgbs(110+n+dm,22+n+dm*.6,26+n+dm*.2);x.fillRect(i,j,1,1)}}
+ x.fillStyle='#2a160c';x.fillRect(0,H-fl-Math.round((H-fl)*.3),W,4);x.fillStyle='#d8b040';x.fillRect(0,H-fl-Math.round((H-fl)*.3)-1,W,1);
+})}
+function hotelCarpet(){var o=noiseCanvas(32,32,function(i,j,r){var d=((i+j)%16<2||(i-j+32)%16<2);return d?rgbs(190+r*20,150+r*20,60):rgbs(120+r*24,20+r*10,24+r*10)});return mkTex(o.c)}
+function rockTex(){var o=noiseCanvas(64,64,function(i,j,r){var v=Math.sin(i*.3+j*.11)*8+Math.sin(j*.5)*6;return rgbs(84+r*36+v,76+r*32+v,66+r*28+v)});return mkTex(o.c)}
+function dirtTex(){var o=noiseCanvas(32,32,function(i,j,r){return rgbs(86+r*30,66+r*24,44+r*18)});return mkTex(o.c)}
+function wheatWall(){return wallCanvas(function(x,W,H,fl){
+ var top=H-fl-Math.round((H-fl)*.34);
+ for(var j=0;j<H;j++)for(var i=0;i<W;i++){var n=(Math.random()-.5)*8;if(j<top)x.fillStyle=rgbs(150+n+j*.1,154+n+j*.1,158+n+j*.1);else{var st=(i%3===0)?-30:0;x.fillStyle=rgbs(200+n+st,164+n+st,74+n*.6+st)}x.fillRect(i,j,1,1)}
+ for(var k=0;k<40;k++){var sx=Math.random()*W,sy=top-2-Math.random()*8;x.fillStyle='rgba(214,178,88,.95)';x.fillRect(sx,sy,2,6)}
+})}
+function overcast(){var o=noiseCanvas(32,32,function(i,j,r){return rgbs(150+r*10,154+r*10,158+r*10)});return mkTex(o.c)}
+function funWall(){return wallCanvas(function(x,W,H,fl){for(var j=0;j<H;j++)for(var i=0;i<W;i++){var n=(Math.random()-.5)*8;x.fillStyle=rgbs(236+n,214+n,120+n);x.fillRect(i,j,1,1)}
+ ['#ff4a7a','#4ab0ff','#7ad84a','#c07aff','#ff9a2a'].forEach(function(c){for(var k=0;k<10;k++){x.fillStyle=c;x.fillRect(Math.random()*W,Math.random()*(H-fl),2,2)}});
+ x.fillStyle='rgba(180,30,30,.55)';x.font='bold 14px monospace';x.fillText('=)',10+Math.random()*40,60+Math.random()*80);x.fillStyle='#a04040';x.fillRect(0,H-fl-8,W,8)})}
+function funCarpet(){var o=noiseCanvas(32,32,function(i,j,r){var c=[[220,70,110],[70,150,220],[110,200,90],[230,170,60]][((i>>3)+(j>>3))%4];return rgbs(c[0]+r*20,c[1]+r*20,c[2]+r*20)});return mkTex(o.c)}
 var BTEX={};
 function btex(k,f){return BTEX[k]||(BTEX[k]=f())}
 var BIOMES={
- office:{amb:[0xd8c878,.85],hemi:[0xfff2b8,0x6a5a20,.55],fog:[0x453d1c,.07],light:0xfff6c8,vis:11},
+ office:{amb:[0xd8c878,.85],hemi:[0xfff2b8,0x6a5a20,.55],fog:[0x453d1c,.06],light:0xfff6c8,vis:11,ch:3.6,layout:'rooms',n:27},
  classroom:{amb:[0xe4e8d8,.8],hemi:[0xf8f4e0,0x40584a,.5],fog:[0x27322a,.065],light:0xf4fff0,vis:11},
  candle:{amb:[0xb0622a,.42],hemi:[0xff9a40,0x1a0a04,.3],fog:[0x120804,.095],light:0x3a2414,vis:8,dark:true,noLights:true},
  meadow:{amb:[0xffffff,.95],hemi:[0xcfe8ff,0x4a8a3a,.6],fog:[0xb9dcf6,.05],light:0xffffff,vis:13,noLights:true},
  pool:{amb:[0xa8e0ec,.95],hemi:[0xd8f8ff,0x1a6a80,.6],fog:[0x0f3e4c,.055],light:0xe6fbff,vis:11},
+ habitable:{amb:[0xb8c0c8,.6],hemi:[0xdde6f0,0x2a2e34,.4],fog:[0x2a3038,.08],light:0xe8f0ff,vis:10,ch:5,layout:'rooms',n:23,smilers:2},
+ pipes:{amb:[0xb07040,.38],hemi:[0xff9a50,0x100804,.25],fog:[0x140a06,.1],light:0xffb070,vis:8,dark:true,noLights:true,ch:3.2,smilers:3},
+ electrical:{amb:[0xc0b090,.55],hemi:[0xfff0c0,0x201810,.35],fog:[0x1a160e,.085],light:0xfff0d0,vis:10,ch:4},
+ cubicle:{amb:[0xd0d4d8,.8],hemi:[0xf4f6ff,0x3a3e48,.5],fog:[0x2e3238,.06],light:0xf8fbff,vis:11,ch:3.4,layout:'rooms',n:23},
+ hotel:{amb:[0xd89a6a,.6],hemi:[0xffd0a0,0x301010,.4],fog:[0x200a08,.075],light:0xffd8a0,vis:10,ch:3.4},
+ dark:{amb:[0x303040,.05],hemi:[0x202030,0x000000,.03],fog:[0x000000,.11],light:0x000000,vis:7,dark:true,noLights:true,ch:3.4,smilers:5},
+ deep:{amb:[0x4a7090,.5],hemi:[0x6a90b0,0x02101a,.35],fog:[0x02121c,.085],light:0x9ad0f0,vis:9,dark:true},
+ cave:{amb:[0x907860,.3],hemi:[0xb09070,0x0a0604,.2],fog:[0x0c0806,.1],light:0x000000,vis:8,dark:true,noLights:true,ch:5,layout:'caves',n:25,smilers:2},
+ wheat:{amb:[0xd8dce0,.9],hemi:[0xe4e8ee,0x6a5a30,.55],fog:[0x9aa0a6,.06],light:0xffffff,vis:12,noLights:true,ch:9},
+ fun:{amb:[0xfff0d0,.95],hemi:[0xffffff,0x804060,.55],fog:[0x40202a,.05],light:0xfffff0,vis:12,ch:3.6,layout:'rooms',n:21},
+ run:{amb:[0xff3020,.6],hemi:[0xff5040,0x200000,.4],fog:[0x200000,.07],light:0xff2010,vis:14,ch:3.6},
  mirror:{amb:[0x6a78a0,.5],hemi:[0x8090c0,0x1a1a22,.32],fog:[0x05070c,.075],light:0xffd890,vis:9,dark:true}
 };
 var BIO=BIOMES.office,BIO_KEY='office',FLICK={off:false,t:8};
 function applyBiome(L,n){
- var b=biomeOf(L);BIO=BIOMES[b];BIO_KEY=b;FLICK.off=false;FLICK.t=8;
+ var b=biomeOf(L);BIO=BIOMES[b];BIO_KEY=b;FLICK.off=false;FLICK.t=8;CH=BIO.ch||7;n=BIO.n||n;
  ambL.color.setHex(BIO.amb[0]);ambL.intensity=BIO.amb[1];hemiL.color.setHex(BIO.hemi[0]);hemiL.groundColor.setHex(BIO.hemi[1]);hemiL.intensity=BIO.hemi[2];
  scene.fog.density=BIO.fog[1];lightMat.color.setHex(BIO.light);
  var w=wallTex,f=floorTex,c=ceilTex,fr=1.5,cr=3;
@@ -3166,7 +3290,19 @@ function applyBiome(L,n){
  else if(b==='classroom'){w=btex('cw',classWall);f=btex('cf',linoleum);fr=3}
  else if(b==='candle'){w=btex('bw',brickWall);f=btex('bf',concrete);c=btex('bc',darkCeil);fr=2}
  else if(b==='meadow'){w=btex('mw',skyWall);f=btex('mf',grass);c=btex('mc',skyCeil);fr=1.2;cr=.7}
+ else if(b==='habitable'){w=btex('hw',function(){return concWall(false)});f=btex('hf',function(){return concFloor(true)});c=btex('hc',function(){return concFloor(false)});fr=2;cr=2}
+ else if(b==='pipes'){w=btex('pw',pipeWall);f=btex('pf',grate);c=btex('bc',darkCeil);fr=4}
+ else if(b==='electrical'){w=btex('bw',brickWall);f=btex('bf',concrete);c=btex('bc',darkCeil);fr=2}
+ else if(b==='cubicle'){w=btex('ow',officeWall);f=btex('of',blueCarpet);fr=3}
+ else if(b==='hotel'){w=btex('tw',hotelWall);f=btex('tf',hotelCarpet);fr=3}
+ else if(b==='dark'){w=btex('dw',function(){return concWall(true)});f=btex('hf',function(){return concFloor(true)});c=btex('bc',darkCeil);fr=2}
+ else if(b==='deep'){w=btex('dpw',function(){return poolTile([28,60,78],10,'#0c2430')});f=poolFloorTex;c=btex('dpc',function(){return poolTile([40,70,86],8,'#123040')});fr=3}
+ else if(b==='cave'){w=btex('rk',rockTex);f=btex('dt',dirtTex);c=btex('rk',rockTex);fr=2;cr=2}
+ else if(b==='wheat'){w=btex('ww',wheatWall);f=btex('dt',dirtTex);c=btex('oc',overcast);fr=2;cr=1}
+ else if(b==='fun'){w=btex('fw',funWall);f=btex('ff',funCarpet);fr=2}
  f.repeat.set(n*fr,n*fr);c.repeat.set(n*cr,n*cr);
+ /* the wall textures are painted for a 7-unit ceiling: stretch them so the baseboard still meets the floor */
+ var vr=(1-1.5/8.5)/(1-1.5/(CH+1.5));w.repeat.y=vr;w.offset.y=1-vr;
  wallMat.map=w;floorMat.map=f;ceilMat.map=c;wallMat.needsUpdate=floorMat.needsUpdate=ceilMat.needsUpdate=true;
  return b;
 }
@@ -3254,9 +3390,9 @@ function buildCloset(sign){
  boxIn(g,.82,2,.05,0,1,.66,lmat(0x6a5236));boxIn(g,.06,.06,.06,.3,1,.7,bmat(0xd8b040));
  plate(g,.7,.22,textTex([sign],128,40,'#d8d0b0','#3a2a10','bold 22px monospace'),0,2.25,.67);return g;
 }
-function buildLoopDoor(){
- var g=new THREE.Group();boxIn(g,1.2,2.3,.08,0,1.15,0,lmat(0x7a5232));boxIn(g,.4,.5,.02,.15,1.6,.05,bmat(0x9ab0b8));
- plate(g,.5,.18,textTex(['104'],64,24,'#1a1a1a','#e8e8e8','bold 18px monospace'),-.15,2.05,.05);boxIn(g,.06,.06,.06,.45,1.05,.07,bmat(0xc0c0c0));return g;
+function buildLoopDoor(num){
+ var g=new THREE.Group();boxIn(g,1.2,2.3,.08,0,1.15,0,lmat(num?0x4a2a1a:0x7a5232));if(!num)boxIn(g,.4,.5,.02,.15,1.6,.05,bmat(0x9ab0b8));
+ plate(g,.5,.18,textTex([num||'104'],64,24,'#1a1a1a','#e8e8e8','bold 18px monospace'),-.15,2.05,.05);boxIn(g,.06,.06,.06,.45,1.05,.07,bmat(0xc0c0c0));return g;
 }
 function buildPaintDoor(){
  var g=new THREE.Group();var c=document.createElement('canvas');c.width=48;c.height=96;var x=c.getContext('2d');x.fillStyle='#b86a3a';x.fillRect(4,4,40,92);x.strokeStyle='#6a3a1a';x.lineWidth=3;x.strokeRect(10,12,28,30);x.strokeRect(10,52,28,36);x.fillStyle='#ffd040';x.beginPath();x.arc(36,54,3,0,6.283);x.fill();
@@ -3270,6 +3406,35 @@ function decorateBiome(pl){
  var b=biomeOf(pl.L||1),g=lvlGroup,m4=new THREE.Matrix4(),x,y,i;
  if(BIO.noLights)g.children.forEach(function(o){if(o.material===lightMat)o.visible=false});
  candleFlames=null;
+ var open=[];for(y=1;y<N-1;y++)for(x=1;x<N-1;x++)if(grid[y][x]===0&&!(water[y]&&water[y][x])&&(x>2||y>2))open.push([x,y]);
+ if(b==='habitable'){
+  var cr=open.filter(function(){return R()<.07}),crm=lmat(0x8a6a40);
+  cr.forEach(function(c){var q=cpos(c),ox=(R()-.5)*1.2,oz=(R()-.5)*1.2,hh=R()<.4?1.6:.8;boxIn(g,.9,hh,.9,q.x+ox,hh/2,q.z+oz,crm);blocks.push({x0:q.x+ox-.45,x1:q.x+ox+.45,z0:q.z+oz-.45,z1:q.z+oz+.45})});
+  var pm=new THREE.MeshBasicMaterial({color:0x223040,transparent:true,opacity:.55,depthWrite:false});
+  open.filter(function(){return R()<.12}).forEach(function(c){var q=cpos(c),p=new THREE.Mesh(new THREE.CircleGeometry(.5+R()*.9,16),pm);p.rotation.x=-Math.PI/2;p.position.set(q.x+(R()-.5),.015,q.z+(R()-.5));p.scale.y=.6;g.add(p)});
+ }else if(b==='pipes'||b==='electrical'){
+  var fcs=[];for(y=1;y<N-1;y++)for(x=1;x<N-1;x++)if(grid[y][x]===0)wallDirs([x,y]).forEach(function(d){fcs.push([x,y,d])});
+  var pg=new THREE.CylinderGeometry(.09,.09,S,8).rotateZ(Math.PI/2),pi=new THREE.InstancedMesh(pg,lmat(b==='pipes'?0x7a4a2a:0x3a3a3a),fcs.length*2),q4=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1),k2=0;
+  fcs.forEach(function(f){var p=onWall([f[0],f[1]],f[2],.14);[CH-.45,CH-.8].forEach(function(hy,ii){if(b==='electrical'&&ii)return;q4.setFromAxisAngle(new THREE.Vector3(0,1,0),p.ry);m4.compose(new THREE.Vector3(p.x,hy,p.z),q4,one);pi.setMatrixAt(k2++,m4)})});
+  pi.count=k2;g.add(pi);
+  if(b==='electrical'){fcs.filter(function(){return R()<.25}).slice(0,40).forEach(function(f){var p=onWall([f[0],f[1]],f[2],.12),bx=new THREE.Group();boxIn(bx,.7,.9,.2,0,1.5,0,lmat(0x5a6060));boxIn(bx,.08,.08,.04,-.2,1.8,.11,bmat(R()<.5?0xff3020:0x30ff40));boxIn(bx,.5,.05,.02,0,1.3,.11,bmat(0xe0c020));bx.position.set(p.x,0,p.z);bx.rotation.y=p.ry;g.add(bx)})}
+ }else if(b==='cubicle'){
+  var dm2=lmat(0x8a7a62),mon=lmat(0x2a2a2a),scr=bmat(0x1a2a3a),pt=lmat(0x6a7080);
+  open.filter(function(c){return openN(c)>=3&&R()<.3}).slice(0,40).forEach(function(c){var q=cpos(c),sd=R()<.5?-1:1;
+   boxIn(g,1.4,.06,.7,q.x+sd*.6,.75,q.z-.8,dm2);boxIn(g,.5,.35,.05,q.x+sd*.6,1,q.z-1.05,mon);boxIn(g,.44,.28,.01,q.x+sd*.6,1,q.z-1.02,scr);
+   boxIn(g,1.6,1.3,.06,q.x+sd*.6,.65,q.z-1.2,pt);blocks.push({x0:q.x+sd*.6-.8,x1:q.x+sd*.6+.8,z0:q.z-1.25,z1:q.z-.45})});
+ }else if(b==='hotel'){
+  var sc=[];for(y=1;y<N-1;y++)for(x=1;x<N-1;x++)if(grid[y][x]===0&&(x+y)%3===0)wallDirs([x,y]).forEach(function(d){sc.push([x,y,d])});
+  var sm=new THREE.MeshBasicMaterial({color:0xffd890});sc.slice(0,60).forEach(function(f){var p=onWall([f[0],f[1]],f[2],.06),s=new THREE.Mesh(bgeo(.18,.28,.12),sm);s.position.set(p.x,2.1,p.z);g.add(s)});
+  sc.filter(function(){return R()<.3}).slice(0,24).forEach(function(f){var p=onWall([f[0],f[1]],f[2],.04),d=buildLoopDoor(String(100+Math.floor(R()*400)));d.position.set(p.x,0,p.z);d.rotation.y=p.ry;g.add(d)});
+ }else if(b==='cave'){
+  var st=new THREE.ConeGeometry(.18,1,6).rotateX(Math.PI),sti=new THREE.InstancedMesh(st,lmat(0x6a5a4a),60),k3=0;
+  open.filter(function(){return R()<.3}).slice(0,60).forEach(function(c){var q=cpos(c);m4.makeTranslation(q.x+(R()-.5)*2,CH-.5,q.z+(R()-.5)*2);sti.setMatrixAt(k3++,m4)});sti.count=k3;g.add(sti);
+ }else if(b==='fun'){
+  var cols=[0xff4a7a,0x4ab0ff,0x7ad84a,0xc07aff,0xff9a2a];
+  open.filter(function(){return R()<.18}).slice(0,50).forEach(function(c){var q=cpos(c),bx=q.x+(R()-.5)*2,bz=q.z+(R()-.5)*2,hy=CH-.5-R()*.6,bl=new THREE.Mesh(sg(.28),lmat(cols[Math.floor(R()*5)]));bl.scale.y=1.2;bl.position.set(bx,hy,bz);g.add(bl);
+   boxIn(g,.01,hy-.3,.01,bx,(hy-.3)/2,bz,bmat(0xdddddd))});
+ }
  if(b==='classroom'){
   var rooms=[];for(y=1;y<N-1;y++)for(x=1;x<N-1;x++)if(grid[y][x]===0&&openN([x,y])>=3&&(x+y)%2===1)rooms.push([x,y]);
   rooms=rooms.slice(0,34);
@@ -3325,9 +3490,9 @@ function objLabel(o){
  return (o.done?'✓ ':'○ ')+o.label;
 }
 function objText(){if(P.zone)return 'THE STAIRWELL · '+floorName(ZS.zf)+(ZS.tgt!==null&&!ZS.got?'\nFind the storage key ('+floorName(ZS.tgt)+')':'\nClimb back up to the door');return OBJ.map(objLabel).join('\n')+(elevHint&&ELEV?'\nNote: the '+elevHint+' button is real':'')}
-function exitText(){return ELEV&&SURV()?'RUN TO THE ELEVATOR':MIRROR?'GET BACK TO THE HOLE IN THE FLOOR':'RUN TO THE PORTAL'}
+function exitText(){return ELEV&&SURV()?'RUN TO THE ELEVATOR':MIRROR?'GET BACK TO THE HOLE IN THE FLOOR':BIO_KEY==='run'?'RUN. THE EXIT IS OPEN':'NO-CLIP THROUGH THE GLITCH'}
 function objDone(o,msg){if(o.done)return;o.done=true;sfx('chest');tone('sine',660,990,.3,.15,.1);toast(msg||'Objective complete','#9be59a');dirty=true;objCheck()}
-function objCheck(){if(!SURV()||goalDone||!OBJ.length)return;if(OBJ.every(function(o){return o.done}))openExit()}
+function objCheck(){if(!SURV()||goalDone||!OBJ.length||BIO_KEY==='run')return;if(OBJ.every(function(o){return o.done}))openExit()}
 function openExit(){
  if(goalDone)return;
  if(ELEV){goalDone=true;chasing=true;pcx=-1;ELEV.powered=true;drawInd(ELEV,'??','#40ff80');sfx('alarm');toast('THE ELEVATOR HAS POWER. RUN.','#ff4040');setBiomeFog();chaseGlitch=1.2;guide('The elevator has power. The buttons will lie to you. Get there before it does.')}
@@ -3393,9 +3558,45 @@ function survivalSetup(bio){
  if(dl>=2){var wn=pickCells(cells(6),dl>=6?2:1,8);wn.forEach(function(cc,k){var qq=cpos(cc),mim=k===0?ORng()<.45:ORng()<.4,m=buildHuman(opick([0x4a7ab8,0x8a6a3a,0x6a8a5a,0x7a4a6a]),false);
   addCustom('wanderer',m,qq.x,qq.z,{use:1,ix:qq.x,iz:qq.z,mimic:mim,st:'idle',label:'Call out to them',yaw:ORng()*6.28})})}
  /* biome specials */
- if(bio==='classroom')placeLoops();
+ if(bio==='classroom'||bio==='hotel')placeLoops(bio==='hotel');
  if(bio==='meadow')placePaintDoors();
+ if(BIO.smilers)placeSmilers(BIO.smilers);
+ if(bio==='cubicle')placeFacelings(5);
+ if(bio==='fun'){var pc=pickCells(cells(8),1,8)[0];if(pc)mkStalker(cpos(pc))}
+ if(bio==='habitable'&&SURV()){pickCells(cells(3),3,5).forEach(function(cc){var qq=cpos(cc);addCustom('sup',buildPickup(0x8a6a40,'box'),qq.x,qq.z,{sub:['bat','water','bottle'][Math.floor(ORng()*3)]})})}
+ if(bio==='run'){OBJ=[];setTimeout(function(){if(state==='play'&&biomeOf(dl)==='run'&&!goalDone)unlockPortal()},50);
+  var it=enemies.filter(isHunterE)[0],sc2=cells(0).filter(function(c){return dist[c[1]][c[0]]===3})[0];if(it&&sc2){var q3=cpos(sc2);it.x=q3.x;it.z=q3.z;it.stun=4.5}}
 }
+/* ---------- Smilers: a grin in the dark that hates being looked at ---------- */
+var SMILE_TEX=null;
+function smileTex(){if(SMILE_TEX)return SMILE_TEX;var c=document.createElement('canvas');c.width=128;c.height=64;var x=c.getContext('2d');
+ x.fillStyle='#fff';x.beginPath();x.ellipse(36,16,9,6,0,0,6.283);x.fill();x.beginPath();x.ellipse(92,16,9,6,0,0,6.283);x.fill();
+ x.beginPath();x.moveTo(10,30);x.quadraticCurveTo(64,74,118,30);x.quadraticCurveTo(64,52,10,30);x.fill();
+ x.fillStyle='#000';for(var i=0;i<14;i++){var tx=16+i*7.2;x.fillRect(tx,34+Math.sin(i/13*3.14)*8,1.2,8)}
+ SMILE_TEX=new THREE.CanvasTexture(c);return SMILE_TEX}
+function buildSmiler(){var g=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.55),new THREE.MeshBasicMaterial({map:smileTex(),transparent:true,fog:false,depthWrite:false}));m.position.y=1.75;g.add(m);g.userData.face=m;return g}
+function placeSmilers(n){pickCells(cells(7),n,8).forEach(function(c){var q=cpos(c);addCustom('smiler',buildSmiler(),q.x,q.z,{st:'idle',anger:0,cool:0})})}
+function smilerUpdate(t,dt,d){
+ var m=t.mesh,f=m.userData.face;
+ if(t.st==='gone'){m.visible=false;t.cool-=dt;if(t.cool<=0){var c=pickCells(cells(7),1,8)[0];if(c){var q=cpos(c);t.x=q.x;t.z=q.z;m.position.set(q.x,0,q.z)}t.st='idle';t.anger=0}return}
+ m.visible=true;m.rotation.y=Math.atan2(P.x-t.x,P.z-t.z);f.scale.y=Math.random()<.01?.1:1;
+ var away=P.hidden||P.zone,seeP=!away&&d<15&&los(t.x,t.z,P.x,P.z),fd=((t.x-P.x)*-Math.sin(P.yaw)+(t.z-P.z)*-Math.cos(P.yaw))/(d||1);
+ var lit=seeP&&LIGHT.on&&RES.bat>0&&fd>.93&&d<12,loud=seeP&&P.run&&d<9;
+ if(t.st==='idle'){
+  if(lit)t.anger+=dt;if(loud)t.anger+=dt*1.5;if(!lit&&!loud)t.anger=Math.max(0,t.anger-dt*.6);
+  f.material.opacity=.75+t.anger*.25;
+  if(t.anger>.5&&!t.warned){t.warned=1;noise(.6,.08,3000,5000,3);guide('That grin is a Smiler. Turn your light off with L and back away slowly. Do not run.','smiler')}
+  if(t.anger>1.4){t.st='charge';t.ct=6;tone('sawtooth',900,200,.5,.2);noise(.5,.3,4000,800,1);toast('It stopped smiling at nothing.','#ff5050')}
+  return}
+ t.ct-=dt;if(away||t.ct<=0){t.st='idle';t.anger=.3;return}
+ var tg=stepTo(t),dx=tg.x-t.x,dz=tg.z-t.z,l=Math.hypot(dx,dz)||1;moveEnt(t,dx/l*7*dt,dz/l*7*dt,.3);m.position.set(t.x,0,t.z);
+ if(d<1.1&&P.inv<=0){hitP(35);jumpscare('face');t.st='gone';t.cool=25}
+}
+function placeFacelings(n){pickCells(cells(4),n,6).forEach(function(c){var q=cpos(c),m=buildHuman(0xd8d0c8,false);
+ m.children.slice().forEach(function(o){if(o.material&&o.material.isMeshBasicMaterial&&o.material.color.getHex()===0x101010)m.remove(o)});
+ addCustom('faceling',m,q.x,q.z,{yaw:Math.random()*6.28})})}
+function facelingUpdate(t,dt,d){var m=t.mesh;if(d<6){var want=Math.atan2(P.x-t.x,P.z-t.z);m.rotation.y+=angdiff(want,m.rotation.y)*Math.min(1,dt*.8)}
+ if(d<2.2){var dx=t.x-P.x,dz=t.z-P.z,l=Math.hypot(dx,dz)||1;moveEnt(t,dx/l*1.2*dt,dz/l*1.2*dt,.3);m.position.set(t.x,0,t.z)}}
 function placeSpot(sp,o){
  var c=pickCells(cells(3).filter(function(cc){return wallDirs(cc).length>=1}),1,6)[0];if(!c)return;
  var d=wallDirs(c)[0],p=onWall(c,d,sp==='vending'?.42:sp==='payphone'||sp==='phone'?.2:.04),m;
@@ -3405,12 +3606,12 @@ function placeSpot(sp,o){
  if(sp==='vending')blockAt(p.x,p.z,1.1,.8,p.ry);
  return t;
 }
-function placeLoops(){
+function placeLoops(hotel){var num=hotel?String(100+Math.floor(ORng()*400)):null;
  var faces=[];for(var y=1;y<N-1;y++)for(var x=1;x<N-1;x++)if(grid[y][x]===0&&dist[y][x]>=3)wallDirs([x,y]).forEach(function(d){faces.push([x,y,d])});
  faces=oshuffle(faces);var picked=[];
  for(var i=0;i<faces.length&&picked.length<4;i++){var p=onWall([faces[i][0],faces[i][1]],faces[i][2],.05);if(clearOf(p.x,p.z,4)&&picked.every(function(o){return Math.hypot(o.x-p.x,o.z-p.z)>10}))picked.push(p)}
  if(picked.length%2)picked.pop();
- picked.forEach(function(p,k){var m=buildLoopDoor();m.rotation.y=p.ry;addCustom('loop',m,p.x,p.z,{pair:Math.floor(k/2),fx:p.fx,fz:p.fz})});
+ picked.forEach(function(p,k){var m=buildLoopDoor(num);m.rotation.y=p.ry;addCustom('loop',m,p.x,p.z,{pair:Math.floor(k/2),fx:p.fx,fz:p.fz})});
 }
 function placePaintDoors(){
  var faces=[];for(var y=1;y<N-1;y++)for(var x=1;x<N-1;x++)if(grid[y][x]===0)wallDirs([x,y]).forEach(function(d){faces.push([x,y,d])});
@@ -3539,7 +3740,7 @@ function callOut(t){
   var r=['bat','water','bottle'][Math.floor(Math.random()*3)];giveRes(r,true);setTimeout(function(){t.st='gone'},3500)}
  else{t.st='echo';speak('Hello? ... hello? ... hello?',VOICES.slip);setTimeout(function(){if(t.st==='echo')mimicTurn(t)},2200)}
 }
-function mimicTurn(t){if(t.st==='chase'||t.st==='gone')return;t.st='chase';t.chaseT=7;cutSfx('snap');tone('sawtooth',90,40,.6,.25);toast('That was not a person.','#ff5050');guide('Mimics copy people. Real survivors talk back. The scanner shows mimics in red.','mimic')}
+function mimicTurn(t){if(t.st==='chase'||t.st==='gone')return;t.st='chase';t.chaseT=7;cutSfx('snap');tone('sawtooth',90,40,.6,.25);toast('That was a Skin-Stealer.','#ff5050');guide('Skin-Stealers wear people. Real wanderers talk back. The scanner shows Skin-Stealers in red.','mimic')}
 
 /* ---------- hiding ---------- */
 var hideFound=0;
@@ -3786,9 +3987,11 @@ function customUpdate(dt){
   if(t.kind==='spot'&&t.sub==='phone'&&t.obj&&!t.obj.done&&d<16){t.ring=(t.ring||0)-dt;if(t.ring<=0){t.ring=3;var v=.12*(1-d/16);tone('sine',480,480,.3,v);tone('sine',620,620,.3,v)}}
   if(t.kind==='spot'&&t.sub==='clock'&&!t.stopped&&t.mesh.userData.hand)t.mesh.userData.hand.rotation.z-=dt*.9;
   if(t.kind==='loop'&&loopCd<=0&&d<1&&!P.hidden){var o2=null;things.forEach(function(q){if(q.kind==='loop'&&q!==t&&q.pair===t.pair)o2=q});
-   if(o2){P.x=o2.x+o2.fx*1.05;P.z=o2.z+o2.fz*1.05;P.yaw=Math.atan2(-o2.fx,-o2.fz);pcx=-1;loopCd=2;noise(.2,.06,1500,800,2);if(!gSaid.loop){gSaid.loop=1;toast('Room 104. Again.','#e6d97a');guide('These doors loop back on themselves. Count the chalkboards if you get lost.')}}}
+   if(o2){P.x=o2.x+o2.fx*1.05;P.z=o2.z+o2.fz*1.05;P.yaw=Math.atan2(-o2.fx,-o2.fz);pcx=-1;loopCd=2;noise(.2,.06,1500,800,2);if(!gSaid.loop){gSaid.loop=1;toast(BIO_KEY==='hotel'?'The same room number. Again.':'Room 104. Again.','#e6d97a');guide('These doors loop back on themselves. Watch the numbers if you get lost.')}}}
   if(t.kind==='wanderer')wandererUpdate(t,dt,d);
   if(t.kind==='watcher')watcherUpdate(t,dt,d);
+  if(t.kind==='smiler')smilerUpdate(t,dt,d);
+  if(t.kind==='faceling')facelingUpdate(t,dt,d);
  }
  if(candleFlames){candleFlames.material.opacity=.7+Math.random()*.3}
 }
@@ -3833,9 +4036,16 @@ function ambTick(dt){
  if(b==='office'){ambT=fx(8,20);noise(.3,.05,120,120,10)}
  else if(b==='classroom'){ambT=fx(10,25);if(Math.random()<.3){[0,.18,.36,.54].forEach(function(dl2){tone('triangle',880,860,.15,.03,dl2)})}else{noise(.5,.04,2500,1800,6);}}
  else if(b==='candle'){ambT=fx(1,4);noise(.05,.08,4000,2500,2);if(Math.random()<.12){tone('square',90,50,.25,.08);noise(.3,.1,500,200,2)}}
- else if(b==='meadow'){ambT=fx(4,10);if(amb&&amb.wind){var gw=amb.wind.g.gain,t0=AC.currentTime;gw.setTargetAtTime(.05+Math.random()*.08,t0,1.5);amb.wind.f.frequency.setTargetAtTime(380+Math.random()*500,t0,2)}
+ else if(b==='meadow'||b==='wheat'||b==='deep'){ambT=fx(4,10);if(amb&&amb.wind){var gw=amb.wind.g.gain,t0=AC.currentTime;gw.setTargetAtTime(.05+Math.random()*.08,t0,1.5);amb.wind.f.frequency.setTargetAtTime(380+Math.random()*500,t0,2)}
   if(Math.random()<.5){var wrong=Math.random()<.25,f0=2200+Math.random()*1200;for(var q=0;q<3;q++)tone('sine',f0,wrong?f0*.4:f0*1.3,wrong?.5:.08,.03,q*(wrong?.5:.12))}}
  else if(b==='mirror'){ambT=1;cutSfx('tick');if(Math.random()<.05)noise(1.2,.03,700,500,3)}
+ else if(b==='habitable'||b==='cave'){ambT=fx(2,6);var fq=900+Math.random()*700;tone('sine',fq,fq*.5,.12,.04);tone('sine',fq,fq*.5,.12,.015,.3)}
+ else if(b==='pipes'){ambT=fx(3,9);if(Math.random()<.5){tone('square',70+Math.random()*40,40,.3,.1);noise(.25,.12,600,200,2)}else{noise(1.6,.06,5000,2500,1);var q=cells(0).filter(function(c){return Math.abs(cpos(c).x-P.x)<9&&Math.abs(cpos(c).z-P.z)<9})[0];if(q){var qq=cpos(q);burst(qq.x,CH-.6,qq.z,0xdddddd,8,1.2)}}}
+ else if(b==='electrical'){ambT=fx(2,6);noise(.08,.15,6000,3000,1);if(Math.random()<.3){var qe=cells(0)[0];burst(P.x+(Math.random()-.5)*8,CH-.4,P.z+(Math.random()-.5)*8,0xfff0a0,6,3)}}
+ else if(b==='hotel'){ambT=fx(10,25);if(Math.random()<.5){tone('sine',620,620,.4,.04);tone('sine',490,490,.6,.04,.45)}else noise(.4,.05,300,200,4)}
+ else if(b==='fun'){ambT=fx(6,14);var notes=[523,659,784,659,523,784,1046],v=.035;notes.forEach(function(nf,ni){tone('triangle',nf,nf,.16,v,ni*.18)});if(Math.random()<.4)toast(['"=)"','"Hey there! Want to party?"','"=)  =)  =)"','"Come have some cake!"'][Math.floor(Math.random()*4)],'#f2d22e')}
+ else if(b==='run'){ambT=1.1;tone('square',660,440,.25,.07);lightMat.color.setHex(Math.random()<.5?0xff1000:0x400000)}
+ else if(b==='dark'){ambT=fx(8,20);if(Math.random()<.5)cutSfx('foot');else noise(.8,.03,2000,3000,5)}
  else if(b==='pool'){ambT=fx(1.5,5);var f=900+Math.random()*700,v=.04+Math.random()*.04;tone('sine',f,f*.5,.12,v);tone('sine',f,f*.5,.12,v*.35,.28)}
 }
 function survivalUpdate(dt){
@@ -4041,7 +4251,7 @@ function hud(){
  else if(P.ent&&svRef){g='HUNT THE SURVIVOR\nSurvivor '+Math.round(Math.hypot(svRef.x-P.x,svRef.z-P.z))+' m \u00b7 exit '+Math.round(Math.hypot(svExit.x-svRef.x,svExit.z-svRef.z))+' m from them'}
  else if(pl.boss)g='Defeat '+(bossRef?bossRef.name+'\n'+fmt(Math.max(0,bossRef.hp))+' / '+fmt(bossRef.max):'the boss');
  else g=SURV()?objText():'Kill the monster. Do not let it touch you.';
- $('goal').textContent='LEVEL '+dl+' / '+TOTAL+' \u00b7 '+BIOME_NAME[biomeOf(dl)]+' \u00b7 '+pl.m.label+'\n'+g;$('goal').style.color=pl.m.col;
+ $('goal').textContent=levelTag(dl)+' \u00b7 '+pl.m.label+'\n'+g;$('goal').style.color=pl.m.col;
  var nc=0;things.forEach(function(t){if(t.kind==='chest'||t.kind==='mythic')nc++});
  $('gear').textContent=(P.monster?'Bite':P.ent?'Claws '+fmt(P.dmgBase):P.w.name+' '+fmt(P.dmgBase))+'\nChests left: '+nc;
  if(SURV()&&!P.monster)$('gear').textContent=resText();else if(!P.monster)$('gear').textContent+='\n'+resText();
