@@ -174,6 +174,8 @@ body.touch #menubar{top:auto;right:auto;left:50%;transform:translateX(-50%);bott
 body.touch #tape{display:none}
 body.touch.surv #bbreath{right:calc(max(18px,env(safe-area-inset-right,0px)) + 96px);bottom:calc(48px + env(safe-area-inset-bottom,0px));width:80px;height:80px;font-size:.8rem;border-color:#6fc7ff}
 .tb.cd{opacity:.45}
+#letterbox{position:absolute;inset:0;pointer-events:none;z-index:24}#letterbox i{position:absolute;left:0;right:0;height:11%;background:#000;animation:lbin .5s ease-out both}#letterbox i:first-child{top:0}#letterbox i:last-child{bottom:0}@keyframes lbin{from{height:0}}
+#chestCap{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:25;font-family:var(--font-d);font-size:clamp(1.2rem,4vw,2.2rem);text-shadow:3px 3px 0 #000;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 #gear{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #hotbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;pointer-events:auto;z-index:7}
 #hotbar .hs{position:relative;width:66px;height:50px;background:#000b;border:2px solid #3a3418;color:var(--fg);font:inherit;font-size:.62rem;line-height:1.05;padding:12px 3px 3px;cursor:pointer;overflow:hidden;text-align:center}
@@ -211,7 +213,7 @@ body.touch #hotbar{bottom:calc(40px + env(safe-area-inset-bottom,0px))}body.touc
 </div>
 <div id="touch" hidden><div id="joy"><i id="stick"></i></div><button class="tb" id="bspc" type="button"><span id="bspn">ABILITY</span><small id="bspt">READY</small></button><button class="tb" id="batk" type="button">ATTACK</button><button class="tb" id="bjmp" type="button">JUMP</button><button class="tb" id="bspr" type="button">RUN</button><button class="tb" id="bkil" type="button" hidden>KILL</button><button class="tb sm" id="buse" type="button">USE</button><button class="tb sm" id="bscan" type="button">SCAN</button><button class="tb sm" id="bthrow" type="button">THROW</button><button class="tb sm" id="bbreath" type="button">HOLD</button><button class="tb sm" id="bflare" type="button" hidden>FLARE</button><button class="tb sm" id="bpeek" type="button">BACK</button></div>
 <div id="pro" hidden><div id="proRec">&#9679; REC &nbsp; CAM 03 &nbsp; 10/14/1994 &nbsp; 03:14 AM</div><div id="proBig"></div><div id="proKeys" hidden><i>W</i><i>A</i><i>S</i><i>D</i><span class="ms"><u></u></span></div><div id="proKeys" hidden><div class="wasd"><b class="w">W</b><b class="a">A</b><b class="s">S</b><b class="d">D</b></div><div class="mouse"><i></i></div></div><div id="proCap"><div id="proL"></div><div id="proS"></div></div><button type="button" id="proSkip" class="btn alt">Skip intro</button></div>
-<div id="vent" hidden><div id="ventB"><i></i></div><div id="ventT"></div></div><div id="fade"></div><div id="announce"></div><div id="specBar" hidden></div><div id="track"></div>
+<div id="vent" hidden><div id="ventB"><i></i></div><div id="ventT"></div></div><div id="fade"></div><div id="letterbox" hidden><i></i><i></i></div><div id="chestCap"></div><div id="announce"></div><div id="specBar" hidden></div><div id="track"></div>
 <canvas id="scare" hidden></canvas>
 <div id="wimp" hidden><b>YOU WIMP</b></div>
 <div id="cut" hidden><canvas id="cutc" width="160" height="90"></canvas><div id="cutm"></div><div id="cutw"><div id="cutl"></div><div id="cutt"></div></div><small id="cuts">&#9656;&#9656;</small><button type="button" id="cutx" class="btn alt">Skip</button></div>
@@ -1513,12 +1515,11 @@ function startLevel(L){
  else if(pl.boss){var far=farthest();q=cpos(far);bossRef=spawnEnemy(bossDef(dl),q.x,q.z);bossRef.alert=true}
  else if(!MIRROR)mkStalker(cpos(farthest()));
  var de=deadEnds(),mc=null;
- if(!SURV()&&!MIRROR&&!hasKiller()&&dl>=2){
+ if(false){
   var ds=de.slice().sort(function(a,b){return dist[b[1]][b[0]]-dist[a[1]][a[0]]});
   mc=ds[0]||farthest();q=cpos(mc);addThing('mythic',q.x,q.z);
  }
- if(!SURV()&&!MIRROR){var spots=de.concat(cells(3)).filter(function(c){return !mc||c[0]!==mc[0]||c[1]!==mc[1]}),n=pl.chests;
-  for(i=0;i<n&&i<spots.length;i++){q=cpos(spots[i]);addThing('chest',q.x,q.z)}}
+
  var nd=MIRROR?0:placeDoors();doorCd=1;
  survivalSetup(bio);
  recalc();buildViewmodel();
@@ -1535,7 +1536,7 @@ function startLevel(L){
   if(CLOSET)guide('That storage closet is too small for a door that heavy. Go in. Read the signs on the landings.','closet'+dl);
  }else{
   guide(pl.boss?'A boss lives on this level. Keep moving and shoot its rings down.':'One monster lives here. If it catches you, you are finished. Kill it to open the portal.');
-  if(!hasKiller()&&dl>=2&&!MIRROR)guide('I hear something old in a dead end. Look for the chest with the red band.','myth'+dl);
+  if(!hasKiller()&&dl>=2&&!MIRROR)guide('There are chests on this floor. Press H to open one. Most hold something ordinary. One in a hundred holds something very old.','chests');
  }
  if(pl.diff!=='normal'){var Dm=pl.m;guide(pl.diff==='easy'?'This one feels calm. Take your time.':pl.diff==='hard'?'Hard level. It is faster here, and it hits harder.':'IMPOSSIBLE. Everything here is stronger and faster. Survive if you can.','diff'+pl.diff)}
  if(nd)guide('I see doors wrapped in blue tape. They teleport you. Look for them on the map.','doorseen');
@@ -3623,6 +3624,7 @@ function survivalSetup(bio){
  if(bio==='classroom'||bio==='hotel')placeLoops(bio==='hotel');
  if(bio==='meadow')placePaintDoors();
  if(bio!=='run')placeCrafting(bio);
+ if(bio!=='run')placeLoot(SURV()?(dl>1?2:1):Math.max(2,pl.chests-1));
  placeAtmos(bio);
  if(BIO.smilers)placeSmilers(BIO.smilers);
  if(bio==='cubicle')placeFacelings(5);
@@ -3783,6 +3785,7 @@ function interact(){CAM.reach=1;
  else if(t.kind==='wanderer')callOut(t);
  else if(t.kind==='paintdoor')usePaint(t);
  else if(t.kind==='bench')openCraft();
+ else if(t.kind==='lootchest')openChest(t);
  else if(t.kind==='rowdoor')openRowDoor(t);
 }
 function useSpot(t){
@@ -3941,6 +3944,7 @@ function drawMini(k){
   else if(t.kind==='obj'||t.kind==='note')c='#ffb040';
   else if(t.kind==='spot'||t.kind==='mspot'||t.kind==='fusebox')c=(t.obj&&t.obj.done)?'#5a5a5a':'#ffb040';
   else if(t.kind==='sup')c='#60ff90';
+  else if(t.kind==='lootchest')c=t.opened?'#5a4a2a':'#e0b84a';
   else if(t.kind==='bench')c='#ffffff';
   else if(t.kind==='mat')c='#9a9aa0';
   else if(t.kind==='locker')c='#7aa0a0';
@@ -3952,7 +3956,7 @@ function drawMini(k){
  mctx.strokeStyle='#fff8';mctx.beginPath();mctx.moveTo(P.x/S*k,P.z/S*k);mctx.lineTo(P.x/S*k-Math.sin(P.yaw)*7,P.z/S*k-Math.cos(P.yaw)*7);mctx.stroke();
  return true;
 }
-function drawMiniExtras(k){things.forEach(function(t){if(!t.custom)return;var c=t.kind==='elevator'?'#40ff80':t.kind==='closet'?'#e6d97a':t.kind==='locker'?'#7aa0a0':t.kind==='sup'?'#60ff90':null;if(c){mctx.fillStyle=c;mctx.fillRect(t.x/S*k-1.5,t.z/S*k-1.5,3,3)}})}
+function drawMiniExtras(k){things.forEach(function(t){if(!t.custom)return;var c=t.kind==='lootchest'?(t.opened?'#5a4a2a':'#e0b84a'):t.kind==='elevator'?'#40ff80':t.kind==='closet'?'#e6d97a':t.kind==='locker'?'#7aa0a0':t.kind==='sup'?'#60ff90':null;if(c){mctx.fillStyle=c;mctx.fillRect(t.x/S*k-1.5,t.z/S*k-1.5,3,3)}})}
 function resText(){
  var wl=survArmed()&&P.w.crafted?'\n'+P.w.name+' '+P.w.dur+'/'+P.w.maxDur+(isTouch?'':' (Space or click)'):'';
  if(isTouch)return 'BAT '+Math.ceil(RES.bat)+'%  ·  WATER '+RES.water+'  ·  BOTTLES '+RES.bottle+'  ·  FLARES '+RES.flare+'\nSCRAP '+RES.scrap+'  ·  WIRE '+RES.wire+'  ·  TAPE '+RES.tape+(LIGHT.on?'':'  ·  LIGHT OFF')+(RADIO_ON?'  ·  RADIO':'')+wl;
@@ -4263,7 +4267,7 @@ function survivalUpdate(dt){
   else if(scanT>0){var gl2=nearestGoal();if(gl2)showPrompt('SCAN ▸ '+thingName(gl2)+' '+Math.round(Math.hypot(gl2.x-P.x,gl2.z-P.z))+' m '+arrowTo(gl2.x,gl2.z))}}
 }
 function fadeFlash(hold){var f=$('fade');f.style.transition='none';f.style.opacity=1;setTimeout(function(){f.style.transition='opacity '+(hold?.6:.5)+'s';f.style.opacity=0},(hold||.25)*1000)}
-function resetSurvivalState(){resetAtmos();flares.forEach(function(f){scene.remove(f.m);scene.remove(f.g)});flares.length=0;FLICK.on=false;FLICK.off=false;ambL.intensity=BIO.amb[1];hemiL.intensity=BIO.hemi[2];exitHide(true);exitZone(true);bottles.forEach(function(b){scene.remove(b.m)});bottles.length=0;scanT=0;RADIO_ON=false;$('vent').hidden=true;MIRROR=null}
+function resetSurvivalState(){if(CC){scene.remove(CC.beam);scene.remove(CC.label);CC=null;$('letterbox').hidden=true;$('chestCap').style.opacity=0}resetAtmos();flares.forEach(function(f){scene.remove(f.m);scene.remove(f.g)});flares.length=0;FLICK.on=false;FLICK.off=false;ambL.intensity=BIO.amb[1];hemiL.intensity=BIO.hemi[2];exitHide(true);exitZone(true);bottles.forEach(function(b){scene.remove(b.m)});bottles.length=0;scanT=0;RADIO_ON=false;$('vent').hidden=true;MIRROR=null}
 
 /* ======================================================================
    ATMOSPHERE AND THE CHASE
@@ -4692,7 +4696,7 @@ function ownerSpawn(kind,pos){
  if(kind==='bench'){addCustom('bench',buildBench(),x,z,{use:1,ix:x,iz:z+1.2,label:'Use the crafting table'});return}
  if(kind==='supply'){addCustom('sup',buildPickup(0x60ff90,'box'),x,z,{sub:['bat','water','bottle'][Math.floor(Math.random()*3)]});return}
  if(kind==='scrap'){addCustom('mat',buildPickup(MATS.scrap.col,'box'),x,z,{sub:'scrap'});return}
- if(kind==='chest')addThing('chest',x,z);
+ if(kind==='chest'){var cm=buildLootChest();addCustom('lootchest',cm,x,z,{use:1,ix:x,iz:z,ir:1.8,label:'Open the chest',opened:false})}
 }
 var SPAWNABLE=[['bacteria','The Bacteria'],['hound','Hound'],['lighteater','The Light Eater'],['concierge','The Concierge'],['crawler','The Crawler'],['scarecrow','The Scarecrow'],['partygoer','Partygoer'],['it','It (Level !)'],
  ['substitute','The Substitute'],['wick','The Wick'],['painter','The Painter'],['drowned','The Smiling Drowned'],['boss','This level\'s boss']]
@@ -4975,6 +4979,100 @@ var hbT=0;
 function hotbarTick(dt){hbT-=dt;if(hbT<=0){hbT=.4;var before=JSON.stringify(SLOTS);autoSlotCons();cleanSlots();if(curKind()==='item'&&!slotItem(curSlot()))SEL=0;renderHotbar();if(JSON.stringify(SLOTS)!==before&&SEL!==0&&!slotItem(curSlot())&&!CONS[curSlot().t])selectSlot(0,true)}offhandUpdate()}
 function hotbarToSlot(it){var i=slotOf(function(s){return s.t==='item'&&s.id===it.id});if(i>=0){selectSlot(i);return}var f=SEL>0?SEL:firstFree();if(f<0)f=NSLOT-1;SLOTS[f]={t:'item',id:it.id};selectSlot(f)}
 
+/* ======================================================================
+   LOOT CHESTS
+   Open one and the camera leaves your hands for a short cinematic: the
+   lid creaks up, light pours out, the names spin and land on a weapon.
+   ====================================================================== */
+var LOOT_W=[52,30,13,4,1]; /* Common, Fine, Rare, Epic, Mythic (the Analog Killer) */
+function rollChest(){
+ var r=Math.random()*100,k=0,acc=0;for(var i=0;i<LOOT_W.length;i++){acc+=LOOT_W[i];if(r<acc){k=i;break}}
+ if(k===4&&hasKiller())k=3;
+ if(k===4)return {mythic:true,name:'Analog Killer',rar:4};
+ var type=Math.random()<.5?'sword':'gun',names=W_NAMES[type],name=names[Math.floor(Math.random()*names.length)];
+ var d=Math.round(clamp(Math.round((100+dl/TOTAL*1500)*RAR[k][1]*fx(.85,1.2)),100,10000)/10)*10;
+ return {name:name,type:type,dmg:Math.max(100,d),rar:k};
+}
+function buildLootChest(){
+ var g=new THREE.Group(),wood=lmat(0x5a3a20),dk=lmat(0x2e1c0e),band=smat(0xb08a3a,.35),lock=smat(0xd8b040,.25);
+ boxIn(g,1,.55,.62,0,.28,0,wood);boxIn(g,1.04,.06,.66,0,.04,0,dk);
+ [-.38,0,.38].forEach(function(x){boxIn(g,.07,.57,.66,x,.29,0,band)});
+ var lid=new THREE.Group();lid.position.set(0,.56,-.31);g.add(lid);
+ var top=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,1,14,1,false,0,Math.PI),wood);top.rotation.z=Math.PI/2;top.position.set(0,0,.31);top.scale.set(1,1,1);lid.add(top);
+ [-.38,0,.38].forEach(function(x){var b=new THREE.Mesh(new THREE.CylinderGeometry(.325,.325,.07,14,1,false,0,Math.PI),band);b.rotation.z=Math.PI/2;b.position.set(x,0,.31);lid.add(b)});
+ boxIn(lid,.14,.16,.05,0,-.04,.64,lock);
+ var glow=new THREE.Mesh(new THREE.CircleGeometry(.9,24),new THREE.MeshBasicMaterial({color:0xe0b84a,transparent:true,opacity:.22,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.y=.02;g.add(glow);
+ g.userData.lid=lid;g.userData.glow=glow;return g;
+}
+function placeLoot(n){
+ var spots=deadEnds().concat(cells(3)).filter(function(c){var q=cpos(c);return !isWater(q.x,q.z)});
+ pickCells(spots,n,6).forEach(function(c){var q=cpos(c),m=buildLootChest();m.rotation.y=Math.random()*6.28;
+  addCustom('lootchest',m,q.x,q.z,{use:1,ix:q.x,iz:q.z,ir:1.8,label:'Open the chest',opened:false})});
+}
+/* the cutscene */
+var CC=null;
+function rarHex(k){return parseInt(RAR[k][2].slice(1),16)}
+function openChest(t){
+ if(CC||t.opened||P.monster||P.ent)return;
+ var res=rollChest(),pool=[];
+ for(var i=0;i<26;i++){var k=[0,0,0,1,1,2,3,4][Math.floor(Math.random()*8)],tp=Math.random()<.5?'sword':'gun';pool.push({name:k===4?'Analog Killer':W_NAMES[tp][Math.floor(Math.random()*W_NAMES[tp].length)],rar:k})}
+ pool.push(res);
+ var a=Math.atan2(P.x-t.x,P.z-t.z),fx2=Math.sin(a),fz2=Math.cos(a);
+ CC={t:0,chest:t,res:res,pool:pool,idx:0,next:0,from:{x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:P.yaw},
+  to:{x:t.x+fx2*2.5,y:1.75,z:t.z+fz2*2.5},beam:null,label:null,done:false,given:false};
+ t.mesh.rotation.y=a;t.opened=true;t.use=0;state='chest';$('hud').hidden=true;$('letterbox').hidden=false;viewmodel.visible=false;offhand.visible=false;
+ try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+ tone('sawtooth',70,50,.8,.06);
+ /* the beam and the spinning label */
+ var bm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.34,5,16,1,true),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}));
+ bm.position.set(t.x,2.95,t.z);scene.add(bm);CC.beam=bm;
+ var cv=document.createElement('canvas');cv.width=512;cv.height=96;var tx=new THREE.CanvasTexture(cv);
+ var lb=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.36),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));lb.position.set(t.x,1.55,t.z);lb.visible=false;lb.renderOrder=20;lb.material.depthTest=false;scene.add(lb);
+ CC.label=lb;CC.cv=cv;CC.tx=tx;
+}
+function drawLabel(name,k,big){
+ var c=CC.cv,x=c.getContext('2d');x.clearRect(0,0,512,96);x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,8,512,80);
+ x.strokeStyle=RAR[k][2];x.lineWidth=4;x.strokeRect(2,10,508,76);
+ x.fillStyle=RAR[k][2];x.font=(big?'bold 40px':'bold 34px')+' monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(name.toUpperCase(),256,50);CC.tx.needsUpdate=true;
+}
+function chestCutUpdate(dt){
+ var c=CC;if(!c)return;c.t+=dt;var t=c.t,ch=c.chest,m=ch.mesh,lid=m.userData.lid;
+ function ease(v){v=clamp(v,0,1);return v*v*(3-2*v)}
+ /* camera: glide from your eyes to a low angle in front of the chest */
+ var k=ease(t/.9),cx=c.from.x+(c.to.x-c.from.x)*k,cy=c.from.y+(c.to.y-c.from.y)*k,cz=c.from.z+(c.to.z-c.from.z)*k;
+ if(t>3.3){var push=ease((t-3.3)/1.2);cx+=(ch.x-cx)*.25*push;cz+=(ch.z-cz)*.25*push}
+ camera.position.set(cx+(Math.random()-.5)*(t>.8&&t<1.3?.01:0),cy,cz);
+ camera.lookAt(ch.x,.6+(t>1.4?.75*ease((t-1.4)/1):0),ch.z);c.label.lookAt(camera.position);
+ /* the chest rattles, then the lid creaks up */
+ if(t<.9){m.position.x=ch.x+(Math.random()-.5)*.03*t;if(Math.random()<.15)noise(.05,.06,900,400,3)}else m.position.x=ch.x;
+ if(t>.9&&!c.creak){c.creak=1;tone('sawtooth',80,60,.9,.1);noise(.9,.08,600,300,3)}
+ lid.rotation.x=-1.9*ease((t-.9)/.6);
+ var col=t<3.3?0xfff0c0:(c.res.mythic?0xff2020:rarHex(c.res.rar));
+ c.beam.material.color.setHex(col);c.beam.material.opacity=Math.min(.2,Math.max(0,(t-1.1)*.3))*(t>3.3?1.4:1);c.beam.rotation.y+=dt*.8;
+ m.userData.glow.material.color.setHex(col);m.userData.glow.material.opacity=.22+(t>1.1?.2:0);
+ /* the roulette: names spin past, slowing down, and land on the prize */
+ if(t>1.4&&t<3.3){c.label.visible=true;c.next-=dt;if(c.next<=0){var f=(t-1.4)/1.9;c.next=.05+f*f*.28;c.idx=Math.min(c.idx+1,c.pool.length-2);var p=c.pool[c.idx];drawLabel(p.name,p.rar);tone('square',900+p.rar*120,900+p.rar*120,.03,.05)}
+  c.label.position.y=1.55+Math.sin(t*6)*.02}
+ if(t>=3.3&&!c.done){c.done=true;var r=c.res;drawLabel(r.name,r.rar,true);c.label.scale.set(1.15,1.15,1);
+  if(r.mythic){sfx('killer');sfx('alarm');vhsGlitch(1.4);chaseGlitch=1;burst(ch.x,1.2,ch.z,0xff2020,60,7);burst(ch.x,1.2,ch.z,0x000000,30,5)}
+  else{tone('triangle',440+r.rar*110,880+r.rar*220,.4,.15);tone('triangle',660+r.rar*110,1320+r.rar*220,.5,.12,.12);burst(ch.x,1.2,ch.z,rarHex(r.rar),16+r.rar*10,3+r.rar)}
+  var cap=$('chestCap');cap.textContent=(r.mythic?'MYTHIC':RAR[r.rar][0].toUpperCase())+'  ·  '+r.name;cap.style.color=RAR[r.rar][2];cap.style.opacity=1}
+ if(c.done&&c.res.mythic&&Math.random()<.3){$('hurt').style.opacity=.3+Math.random()*.4}
+ if(t>=5)endChestCut();
+}
+function endChestCut(){
+ var c=CC;if(!c)return;CC=null;
+ if(!c.done){c.done=true;drawLabel(c.res.name,c.res.rar,true)}
+ scene.remove(c.beam);scene.remove(c.label);c.chest.mesh.userData.glow.material.opacity=.05;c.chest.mesh.userData.lid.rotation.x=-1.9;
+ $('chestCap').style.opacity=0;$('letterbox').hidden=true;$('hud').hidden=false;$('hurt').style.opacity=0;
+ camera.rotation.set(0,P.yaw,0);state='play';viewmodel.visible=true;
+ var r=c.res;
+ if(r.mythic){giveKiller();buildViewmodel()}
+ else{var it={name:r.name,type:r.type,dmg:r.dmg,rar:r.rar};if(SURV()){it.crafted=true;it.dur=6+r.rar*3;it.maxDur=it.dur;it.stun=Math.round((1.5+r.rar*.5)*10)/10;it.orig=true}
+  var got=giveItem(it);if(SURV()||C().cls!=='entity')hotbarToSlot(got)}
+ P.inv=Math.max(P.inv,1);dirty=true;guide('Chests are rare. Most hold something ordinary. Something very old is said to be in one of them.','chestcut');
+}
+
 /* ---------- input ---------- */
 var keys={},atkHeld=false,joy={x:0,y:0},joyId=null,lookId=null,lastX=0;
 window.addEventListener('keydown',function(e){
@@ -4982,6 +5080,7 @@ window.addEventListener('keydown',function(e){
  keys[e.code]=true;
  if(e.code==='ControlLeft'||e.code==='ControlRight'){jumpReq=true;e.preventDefault()}
  if(state==='gore'&&(e.code==='Space'||e.code==='Escape'||e.code==='Enter')){e.preventDefault();finishGore();return}
+ if(state==='chest'&&(e.code==='Space'||e.code==='Escape'||e.code==='Enter'||e.code==='KeyH')){e.preventDefault();if(CC&&CC.t<3.3){CC.t=3.29}else endChestCut();return}
  if(state==='cut'){if(e.code==='Space'||e.code==='Enter')skipCut();else if(e.code==='Escape')skipAllCut();e.preventDefault();return}
  if(e.code==='Escape'){
   var any=false;['inv','set','elev','craft','owner'].forEach(function(id){if(!$(id).hidden){closeModal(id);any=true}});
@@ -5009,6 +5108,7 @@ window.addEventListener('keydown',function(e){
 window.addEventListener('keyup',function(e){keys[e.code]=false;if(e.code==='Tab')peekHeld=false;if(e.code==='Space')atkHeld=false});
 var gl=$('gl');
 gl.addEventListener('mousedown',function(){
+ if(state==='chest'){if(CC&&CC.t<3.3)CC.t=3.29;else if(CC&&CC.t>3.6)endChestCut();return}
  if(state!=='play')return;atkHeld=true;audio();
  if(!document.pointerLockElement){try{var r=gl.requestPointerLock&&gl.requestPointerLock();if(r&&r.catch)r.catch(function(){})}catch(x){}}
 });
@@ -5062,6 +5162,7 @@ $('bthrow').addEventListener('pointerdown',function(e){e.preventDefault();throwB
 $('bLight').addEventListener('click',toggleLight);$('bRadio').addEventListener('click',toggleRadio);$('bDrink').addEventListener('click',drinkWater);
 $('elevX').addEventListener('click',function(){closeModal('elev')});
 $('craftX').addEventListener('click',function(){closeModal('craft')});
+$('app').addEventListener('pointerdown',function(e){if(state==='chest'&&e.pointerType!=='mouse'){if(CC&&CC.t<3.3)CC.t=3.29;else if(CC&&CC.t>3.6)endChestCut()}});
 window.addEventListener('wheel',function(e){if(state!=='play'||P.monster||P.ent)return;var d=e.deltaY>0?1:-1;selectSlot((SEL+d+NSLOT)%NSLOT)},{passive:true});
 $('ownX').addEventListener('click',function(){closeModal('owner')});$('bOwner').addEventListener('click',function(){openOwner()});
 (function(){var b=$('bpeek');function on(e){e.preventDefault();peekHeld=true}function off(){peekHeld=false}b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)})();
@@ -5174,7 +5275,7 @@ function hud(){
  else if(pl.boss)g='Defeat '+(bossRef?bossRef.name+'\n'+fmt(Math.max(0,bossRef.hp))+' / '+fmt(bossRef.max):'the boss');
  else g=SURV()?objText():'Kill the monster. Do not let it touch you.';
  $('goal').textContent=levelTag(dl)+' \u00b7 '+pl.m.label+'\n'+g;$('goal').style.color=pl.m.col;
- var nc=0;things.forEach(function(t){if(t.kind==='chest'||t.kind==='mythic')nc++});
+ var nc=0;things.forEach(function(t){if(t.kind==='lootchest'&&!t.opened)nc++});
  $('gear').textContent=(P.monster?'Bite':P.ent?'Claws '+fmt(P.dmgBase):P.w.name+' '+fmt(P.dmgBase))+'\nChests left: '+nc;
  if(SURV()&&!P.monster)$('gear').textContent=resText();else if(!P.monster)$('gear').textContent+='\n'+resText();
  $('abil').hidden=P.monster;
@@ -5217,6 +5318,7 @@ function frame(now){
    camFx(dt);runAnim(dt);ownerCam(dt);
    hud();
   }
+ }else if(state==='chest'){chestCutUpdate(dt);
  }else if(state==='gore'){drawGore(dt);
  }else if(state==='dead'){
   deadT-=dt;var q=1-clamp(deadT/2.8,0,1);
