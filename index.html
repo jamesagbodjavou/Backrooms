@@ -1140,7 +1140,7 @@ function buildViewmodel(){
   viewmodel.userData.base={x:.3,y:-.3,z:-.5};viewmodel.position.set(.3,-.3,-.5);viewmodel.rotation.set(0,0,0);return}
  var t=(P.monster||P.ent)?'bite':(P.w&&P.w.type)||'sword',col=parseInt(CLASSES[C().cls].col.slice(1),16);
  function part(w,h,d,x,y,z,c,basic,rx){var m=basic?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c});var b=new THREE.Mesh(bgeo(w,h,d),m);b.position.set(x,y,z);if(rx)b.rotation.x=rx;viewmodel.add(b)}
- if(t==='sword'&&P.w&&P.w.crafted){var spear=/Spear/.test(P.w.name);
+ if(t==='sword'&&P.w&&P.w.crafted&&!P.w.orig){var spear=/Spear/.test(P.w.name);
   part(spear?.035:.06,spear?.035:.06,spear?1.15:.75,0,0,spear?-.35:-.22,spear?0x8a4a2a:0x7a7a80);part(.075,.075,.22,0,0,.12,0x2a2a2a);
   if(spear){part(.07,.07,.16,0,0,-.98,0xa0a0a8);part(.02,.02,.06,0,.03,-.4,0xd87a30)}else{part(.09,.09,.05,0,0,-.6,0x5a5a60)}
   for(var tq=0;tq<3;tq++)part(.08,.08,.02,0,0,.05+tq*.06,0x8a8a8a)}
@@ -1379,7 +1379,7 @@ function killerAbility(){
  });
  if(!best){toast('No target in sight','#869a84');return}
  P.cdK=15;sfx('killer');hurtFlash(.6);burst(best.x,1.2,best.z,0xff4040,26,6);
- best.hp=0;killE(best);toast('ANALOG KILLER','#ff4040');
+ if(SURV()){banish(best);toast('ANALOG KILLER. It is gone. For now.','#ff4040')}else{best.hp=0;killE(best);toast('ANALOG KILLER','#ff4040')}
 }
 function hitP(d){
  if(P.inv>0||state!=='play')return;
@@ -4050,9 +4050,20 @@ var RECIPES=[
  {id:'flare',name:'Flare',cost:{scrap:1,wire:1},desc:'Throw it with T. Bright red light. Anything hunting near it is blinded for a few seconds, and Smilers lose interest.'},
  {id:'battery',name:'Battery Pack',cost:{wire:2,tape:1},desc:'Batteries taped together. +40% battery.'}
 ];
+/* the weapons from the original game, rebuilt from scrap */
+[['Rusted Katana','sword',{scrap:3,tape:1},1.4],['Wallpaper Katana','sword',{scrap:3,tape:2},1.7],['Pipe Katana','sword',{scrap:4,wire:1,tape:1},2],
+ ['Mold Katana','sword',{scrap:5,tape:2},2.3],['Carpet Slicer Katana','sword',{scrap:5,wire:1,tape:2},2.6],['Fluorescent Edge Katana','sword',{scrap:6,wire:3,tape:2},3.2],
+ ['Pistol','gun',{scrap:3,wire:1},1.4],['Revolver','gun',{scrap:4,wire:1,tape:1},2],['MP5 SMG','gun',{scrap:5,wire:2,tape:1},2.2],
+ ['Pump Shotgun','gun',{scrap:6,wire:2,tape:2},3],['AK-47','gun',{scrap:7,wire:3,tape:2},3.2],['Sniper Rifle','gun',{scrap:8,wire:3,tape:3},3.8]
+].forEach(function(w){RECIPES.push({id:'o_'+w[0],name:w[0],kind:w[1],cost:w[2],pow:w[3],dur:w[1]==='sword'?7:8,stun:Math.round((1.2+w[3]*.5)*10)/10,orig:true,
+ desc:w[1]==='sword'?'A katana from the original game.':'A gun from the original game.'})});
+RECIPES.push({id:'analog',name:'Analog Killer',cost:{scrap:12,wire:6,tape:4},orig:true,
+ desc:'The mythic weapon from the original game. Press R while aiming at a monster. In Classic it erases it for good. In Survival it throws it to the far end of the floor, stunned. 15 s to recharge. You can only own one.'});
+function banish(e){var far=null,bd=-1;cells(0).forEach(function(c){var q=cpos(c),d=Math.hypot(q.x-P.x,q.z-P.z);if(d>bd){bd=d;far=q}});
+ if(far){e.x=far.x;e.z=far.z;if(e.vx!==undefined){e.vx=far.x;e.vz=far.z}}e.stun=6;e.stagger=6;e.lure=null;e.lk=null;e.found=null;e.wd=null}
 function survArmed(){return SURV()&&!P.monster&&!P.ent&&!!(P.w&&P.w.crafted)}
 function costText(c){return Object.keys(c).map(function(k){return c[k]+' '+(k==='scrap'?'scrap':k)}).join(' + ')}
-function canCraft(r){return Object.keys(r.cost).every(function(k){return (RES[k]||0)>=r.cost[k]})}
+function canCraft(r){if(r.id==='analog'&&hasKiller())return false;return Object.keys(r.cost).every(function(k){return (RES[k]||0)>=r.cost[k]})}
 function buildBench(){
  var g=new THREE.Group(),wood=lmat(0x6a4a2a),dk=lmat(0x2a2a2a),peg=lmat(0x8a7a5a);
  boxIn(g,2,.12,.8,0,.92,0,wood);[[-.9,-.3],[.9,-.3],[-.9,.3],[.9,.3]].forEach(function(p){boxIn(g,.08,.9,.08,p[0],.45,p[1],dk)});
@@ -4075,6 +4086,7 @@ function renderCraft(){
  var box=$('craftList');box.textContent='';
  $('craftHave').textContent='You have '+RES.scrap+' scrap, '+RES.wire+' wire, '+RES.tape+' tape.'+(SURV()?' Survival weapons stagger what they hit, wear out, and make noise.':' Crafted weapons scale with how deep you are.');
  RECIPES.forEach(function(r){
+  if(r.orig&&!box.querySelector('.ohdr')){var hd=document.createElement('h3');hd.className='ohdr';hd.textContent='Original weapons';box.appendChild(hd)}
   var row=document.createElement('div');row.className='item';
   var nm=document.createElement('div');nm.className='nm';nm.textContent=r.name;
   var sm=document.createElement('small');sm.textContent=costText(r.cost)+'  ·  '+r.desc+(r.kind?'  ·  '+(SURV()?r.dur+' uses, staggers '+r.stun+'s':fmt(craftDmg(r))+' damage'):'');
@@ -4089,10 +4101,11 @@ function craft(r){
  noise(.4,.2,900,300,1);tone('square',180,90,.15,.12);tone('square',220,110,.15,.12,.2);
  if(r.kind){
   if(C().cls==='entity'){toast('The Entity has no use for tools.','#869a84')}
-  var it=giveItem({name:r.name,type:r.kind,dmg:craftDmg(r),rar:r.pow>3?3:r.pow>2?2:1,crafted:true,dur:r.dur,maxDur:r.dur,stun:r.stun});
+  var it=giveItem({name:r.name,type:r.kind,dmg:craftDmg(r),rar:r.pow>3?3:r.pow>2?2:1,crafted:true,orig:!!r.orig,dur:r.dur,maxDur:r.dur,stun:r.stun});
   if(SURV()&&C().cls!=='entity'){C().eq=it.id;recalc();buildViewmodel()}
   toast('Crafted '+r.name+(SURV()?'. Space or click to use it.':'.'),'#e6d97a');
- }else if(r.id==='flare'){RES.flare++;toast('Crafted a flare. Press T to throw it.','#ff6a50')}
+ }else if(r.id==='analog'){giveKiller();buildViewmodel();toast(SURV()?'You rebuilt the Analog Killer. Aim at a monster and press R.':'You rebuilt the Analog Killer.','#ff4040')}
+ else if(r.id==='flare'){RES.flare++;toast('Crafted a flare. Press T to throw it.','#ff6a50')}
  else if(r.id==='battery'){RES.bat=Math.min(100,RES.bat+40);toast('Battery pack: +40%','#60ff90')}
  renderCraft();
 }

@@ -137,6 +137,16 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
   | Flare | 1 scrap, 1 wire | Throw with `T`. Blinds hunters near it and calms Smilers |
   | Battery Pack | 2 wire, 1 tape | +40% battery |
 
+  The table also rebuilds the weapons from the original game, under **Original weapons**:
+
+  | Item | Cost |
+  |---|---|
+  | Rusted, Wallpaper, Pipe, Mold, Carpet Slicer and Fluorescent Edge Katanas | 3 to 6 scrap, plus tape and sometimes wire |
+  | Pistol, Revolver, MP5 SMG, Pump Shotgun, AK-47 and Sniper Rifle | 3 to 8 scrap, plus wire and tape |
+  | Analog Killer | 12 scrap, 6 wire, 4 tape. You can only own one |
+
+  Aim the Analog Killer at a monster and press `R`. In Classic it erases the monster. In Survival it throws the monster to the far end of the floor, stunned for 6 seconds. It recharges in 15 seconds.
+
   In Classic, crafted weapons are real weapons whose damage grows the deeper you are. In Survival they still cannot kill anything. A hit staggers the monster, every use makes noise, and they break after their last use.
 - **Mimics.** Some figures in the dark are survivors who answer when you call out and give you supplies. Others only repeat what you say. Some phone calls come from callers whose names are slightly wrong, and they will send you toward the monster.
 
