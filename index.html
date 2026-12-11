@@ -1457,7 +1457,7 @@ var chaseGlitch=0;
 /* ---------- level flow ---------- */
 function levelSeed(L){return Math.floor(Math.random()*4e9)}
 var LEVEL_LINES={
- office:'Level 0. The Lobby. Mono-yellow wallpaper, wet carpet and the buzz of the lights, for hundreds of millions of square miles. They say almost nothing lives here. Find what you need and look for a wall that does not sit right. That is how you no-clip out.',
+ office:'Level 0. The Lobby. Mono-yellow wallpaper, wet carpet and the buzz of the lights, for hundreds of millions of square miles. They say almost nothing lives here. Almost. Something rises out of the mold on this floor and hunts. Find what you need and look for a wall that does not sit right. That is how you no-clip out.',
  habitable:'Level 1. Concrete and fog. Supplies turn up in crates down here. Hounds hunt on this level. Walk. Do not run.',
  pipes:'Level 2. Pipe Dreams. It is hot and the tunnels are tight. Smilers wait in the dark. If you see a grin, kill your light and back away.',
  electrical:'Level 3. The Electrical Station. The machines are loud. When the lights go out, the Light Eater moves.',
@@ -2400,7 +2400,7 @@ var BIOME_MON={
   tip:'The Light Eater only moves when the lights go out. When they flicker, get out of its line. When they come back, it freezes.'}
 };
 var HUNTERS={
- office:'none',
+ office:null,
  habitable:{id:'hound',name:'Hound',hp:700,spd:4.3,dmg:24,size:1.2,col:0x2a2622,col2:0xd8d0b0,kind:'lunge',look:'crawl',hunts:true,
   tip:'Hounds. They chase anything that runs. Walk. If one sees you, break its line of sight and find a locker.'},
  cubicle:{id:'hound',name:'Hound',hp:700,spd:3.9,dmg:22,size:1.2,col:0x2a2622,col2:0xd8d0b0,kind:'lunge',look:'crawl',hunts:true,

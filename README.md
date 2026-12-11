@@ -76,7 +76,7 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
 
 | Floor | Level | Notes |
 |---|---|---|
-| 1 | Level 0, The Lobby | Open mono-yellow rooms, wet carpet, low drop ceilings and the buzz of the lights. Almost nothing lives here. Has the storage closet. |
+| 1 | Level 0, The Lobby | Open mono-yellow rooms, wet carpet, low drop ceilings and the buzz of the lights. Almost nothing lives here, except the Bacteria. Has the storage closet. |
 | 2 | Level 1, Habitable Zone | Concrete warehouse halls, fog, puddles and supply crates. Hounds and Smilers. |
 | 3 | Level 2, Pipe Dreams | Narrow, hot pipe tunnels lit only by your flashlight. Smilers wait in the dark. |
 | 4 | Level 3, Electrical Station | Brick tunnels, humming machinery and sparks. The Light Eater moves when the lights fail. Has the elevator. |
@@ -104,7 +104,7 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
 |---|---|---|
 | Levels 1 and 4 | Hound | Chases anything that runs. Walk, and break its line of sight. |
 | Levels 1, 2, 6 and 8 | Smilers | A grin in the dark. Shine your light on one or run near it and it charges. Turn your light off and back away. |
-| Levels 2 and ??? | The Bacteria | Rises from mold, stalks, stops to scan, then lunges. In Classic mode it also hunts Level 0. |
+| Levels 0, 2 and ??? | The Bacteria | Rises from mold, stalks, stops to scan, then lunges. |
 | Level 3 | The Light Eater | Frozen while the lights are on. Moves fast when they flicker out. |
 | Level 4 | Facelings | Faceless people who stand around. Harmless. |
 | Level 5 | The Concierge | Moves only when you are not looking at it. |
