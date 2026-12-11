@@ -4281,7 +4281,7 @@ function watchFrame(dt){
 }
 
 /* ---------- the camera: handheld drift, peeking back, gaze, exhaustion, the no-clip stumble ---------- */
-var CAM={peek:0,exT:0,gaze:null,fovAdd:0,distort:0,breathT:0,fumble:0,reach:0},peekHeld=false;
+var CAM={runK:0,walkK:0,peek:0,exT:0,gaze:null,fovAdd:0,distort:0,breathT:0,fumble:0,reach:0},peekHeld=false;
 function camFx(dt){
  if(state!=='play'||pro)return;
  var t=runT;
@@ -4313,6 +4313,18 @@ function camFx(dt){
  if(CAM.peek>.3)f+='blur('+(CAM.peek*1.6).toFixed(1)+'px) ';
  if(CAM.distort>.05)f+='hue-rotate('+(Math.sin(t*7)*25*CAM.distort).toFixed(0)+'deg) contrast('+(1+CAM.distort*.4).toFixed(2)+') ';
  if(f!==glFilter){glFilter=f;$('gl').style.filter=f}
+}
+/* running: arms pump in opposite rhythm, the head bobs harder and leans in */
+function runAnim(dt){
+ if(state!=='play'||pro||P.monster||P.hidden||SPEC)return;
+ var mv=(P.mvl||0)>.1&&(P.y||0)<=.01&&!(P.stumble>0),run=!!P.run&&mv&&!exh;
+ lerpTo(CAM,'runK',run?1:0,Math.min(1,dt*7));lerpTo(CAM,'walkK',mv&&!run?1:0,Math.min(1,dt*6));
+ var rk=CAM.runK||0,wk=CAM.walkK||0,ph=P.bob||0,s1=Math.sin(ph),c1=Math.cos(ph),k=curKind()==='hands'?1:curKind()==='item'?.55:.8;
+ camera.position.y+=(Math.abs(s1)*.065-.03)*rk;camera.rotation.z+=s1*.02*rk;camera.rotation.x-=(.06+Math.abs(c1)*.012)*rk;camera.rotation.y+=Math.sin(ph*.5)*.008*rk;
+ viewmodel.position.x+=.02*rk*k+c1*.008*wk;viewmodel.position.y+=(s1*.05*rk+s1*.01*wk)*k-.03*rk;viewmodel.position.z+=c1*.04*rk*k;
+ viewmodel.rotation.x+=(-.12+s1*.22)*rk*k;viewmodel.rotation.z+=.1*rk*k;
+ offhand.position.x+=-.02*rk-c1*.008*wk;offhand.position.y+=-s1*.05*rk-s1*.01*wk-.03*rk;offhand.position.z+=-c1*.04*rk;
+ offhand.rotation.x=(-.08-s1*.22)*rk;offhand.rotation.y=0;
 }
 function startNoclip(){
  if(P.stumble>0)return;P.stumble=1.1;P.inv=3;endChase();
@@ -4831,14 +4843,48 @@ function hotbarUse(){
 }
 
 /* the hands themselves */
-var SKIN=null;
+/* A sculpted hand: a soft palm, jointed fingers with knuckles and nails,
+   a thumb, a wrist and a sleeve with a cuff. Palm down, fingers toward -z. */
+var HMAT=null;
+function handMats(){
+ if(HMAT)return HMAT;
+ var skin=new THREE.MeshStandardMaterial({color:0x9c7058,roughness:.74,metalness:0,emissive:0x120a06});
+ var crease=new THREE.MeshStandardMaterial({color:0x8a604a,roughness:.78,metalness:0,emissive:0x0e0805});
+ var nail=new THREE.MeshStandardMaterial({color:0xc8aa98,roughness:.3,metalness:0,emissive:0x16100c});
+ var cloth=new THREE.MeshStandardMaterial({color:0x2a313c,roughness:.95,metalness:0,emissive:0x040507});
+ var cuff=new THREE.MeshStandardMaterial({color:0x232a35,roughness:.95,metalness:0,emissive:0x05070a});
+ return HMAT={skin:skin,crease:crease,nail:nail,cloth:cloth,cuff:cuff};
+}
 function hand(g,x,y,z,open,mirror){
- SKIN=SKIN||new THREE.MeshLambertMaterial({color:0xd0a07c});var sl=new THREE.MeshLambertMaterial({color:0x3a4250}),h=new THREE.Group();
- var pm=new THREE.Mesh(bgeo(.09,.035,.1),SKIN);h.add(pm);
- for(var f=0;f<4;f++){var fg=new THREE.Mesh(bgeo(.018,.022,open?.08:.05),SKIN);fg.position.set(-.033+f*.022,open?0:.012,open?-.085:-.06);if(!open)fg.rotation.x=-1.1;h.add(fg)}
- var th=new THREE.Mesh(bgeo(.022,.022,.06),SKIN);th.position.set((mirror?-1:1)*.055,.005,-.02);th.rotation.y=(mirror?1:-1)*.6;h.add(th);
- var sv=new THREE.Mesh(bgeo(.1,.07,.22),sl);sv.position.z=.15;h.add(sv);
- h.scale.set(1.45,1.45,1.45);h.position.set(x,y,z);g.add(h);return h;
+ var M=handMats(),h=new THREE.Group(),R3=rig(h),side=mirror?1:-1;
+ /* palm and the heel of the hand */
+ R3.sph(.046,0,0,-.005,M.skin,1,.4,1.12);R3.sph(.036,0,-.003,.035,M.skin,1.08,.45,.9);
+ R3.sph(.018,side*.03,-.004,.03,M.skin,1,.7,1.3);
+ /* fingers: index to little, three bones each, curling down toward the palm */
+ var F=[[.03,[.031,.022,.018],.0088],[.0102,[.034,.025,.019],.009],[-.0095,[.032,.023,.018],.0085],[-.028,[.025,.018,.015],.0076]];
+ var curl=open?[.12,.2,.14]:[1.15,1.35,.95];
+ F.forEach(function(f,i){
+  var px=-side*f[0],py=.002,pz=-.05+Math.abs(f[0])*.18,a=(open?(i===3?.12:0):(i*.05)),r=f[2];
+  R3.sph(r*1.05,px,py+.002,pz+.004,M.crease,1,.6,1);
+  for(var s=0;s<3;s++){a+=curl[s];var L=f[1][s],dy=-Math.sin(a)*L,dz=-Math.cos(a)*L,r1=r*(s===2?.82:.92);
+   R3.limb(px,py,pz,px,py+dy,pz+dz,r,r1,M.skin);
+   if(s<2)R3.sph(r*.93,px,py+dy,pz+dz,M.skin);
+   if(s===2){var ux=0,uy=Math.cos(a),uz=-Math.sin(a);R3.sph(r*.78,px,py+dy*.72+uy*r*.62,pz+dz*.72+uz*r*.62,M.nail,1,.35,1.2).rotation.x=-a}
+   py+=dy;pz+=dz;r=r1}
+ });
+ /* thumb: from the side of the palm, two bones and a nail */
+ var tx=side*.04,ty=-.008,tz=.01,dir=open?[side*.62,-.12,-.78]:[side*.18,-.62,-.76];
+ [[.032,.0112,.0102],[.026,.0102,.0088]].forEach(function(b,i){
+  var l=Math.hypot(dir[0],dir[1],dir[2]),nx=dir[0]/l*b[0],ny=dir[1]/l*b[0],nz=dir[2]/l*b[0];
+  R3.limb(tx,ty,tz,tx+nx,ty+ny,tz+nz,b[1],b[2],M.skin);R3.sph(b[2],tx+nx,ty+ny,tz+nz,M.skin);
+  if(i===1)R3.sph(b[2]*.72,tx+nx*.8,ty+ny*.8+.006,tz+nz*.8,M.nail,1,.35,1.15);
+  tx+=nx;ty+=ny;tz+=nz;if(!open){dir=[-side*.35,-.55,-.75]}else dir=[side*.35,-.05,-.9];
+ });
+ /* wrist, sleeve and cuff */
+ R3.limb(0,-.002,.05,0,.002,.1,.023,.026,M.skin);
+ R3.limb(0,.004,.092,0,.012,.27,.034,.038,M.cloth);
+ var cf=R3.tor(.034,.007,0,.004,.097,M.cuff);cf.scale.set(1,.92,1);
+ h.scale.set(1.2,1.2,1.2);h.position.set(x,y,z);g.add(h);return h;
 }
 function buildHandsVM(){
  var k=curKind(),g=viewmodel;
@@ -5119,7 +5165,7 @@ function frame(now){
    camera.rotation.y=P.yaw;camera.rotation.z=0;camera.rotation.x=0;
    if(pro){proCamera(dt);viewmodel.rotation.x=-P.swing*.9;viewmodel.position.z=-.75-P.swing*.15}
    else feelUpdate(dt);
-   camFx(dt);ownerCam(dt);
+   camFx(dt);runAnim(dt);ownerCam(dt);
    hud();
   }
  }else if(state==='gore'){drawGore(dt);
