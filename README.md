@@ -126,7 +126,7 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
 - **Radio** (`V`). The static ticks faster near objectives and anomalies. The monster can hear it too.
 - **Flashlight** (`L`). Uses battery and lets the monster see you from farther away.
 - **Supplies.** Batteries, almond water (`Z` to drink) and bottles.
-- **Hotbar and hands.** Eight slots along the bottom of the screen. Slot 1 is your bare hands, which shove a monster back for a moment in Survival and punch in Classic. The other slots hold weapons, flares, bottles and almond water. Pick a slot with `1` to `8`, the mouse wheel or a tap, then use it with `Space` or a click. New weapons and supplies fill empty slots by themselves. In Items, Equip puts a weapon in the selected slot. Right-click a slot to empty it. You can see your hands, sculpted down to jointed fingers, knuckles, nails and sleeve cuffs: the right holds whatever is selected, and the left always holds the flashlight. When you sprint, your arms pump in opposite rhythm, your head bobs harder and you lean into the run. Walking gives a gentler sway.
+- **Hotbar and hands.** Eight slots along the bottom of the screen. Slot 1 is your bare hands: a jab, jab, hook combo that does real damage in both modes. Keep the rhythm and the third punch lands harder and knocks it back. In Survival, a hunter beaten to nothing collapses and drags itself to the far end of the floor, then comes back. The other slots hold weapons, flares, bottles and almond water. Pick a slot with `1` to `8`, the mouse wheel or a tap, then use it with `Space` or a click. New weapons and supplies fill empty slots by themselves. In Items, Equip puts a weapon in the selected slot. Right-click a slot to empty it. You can see your hands, sculpted down to jointed fingers, knuckles, nails and sleeve cuffs: the right holds whatever is selected, and the left always holds the flashlight. When you sprint, your arms pump in opposite rhythm, your head bobs harder and you lean into the run. Walking gives a gentler sway.
 - **Crafting.** Every level has scrap metal, wire and duct tape lying around, and a crafting table. Press `H` at the table to build:
 
   | Item | Cost | What it does |
@@ -150,6 +150,10 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
 
   In Classic, crafted weapons are real weapons whose damage grows the deeper you are. In Survival they still cannot kill anything. A hit staggers the monster, every use makes noise, and they break after their last use.
 - **Mimics.** Some figures in the dark are survivors who answer when you call out and give you supplies. Others only repeat what you say. Some phone calls come from callers whose names are slightly wrong, and they will send you toward the monster.
+
+## Dying
+
+When a monster kills you and Gore is on, you see it happen. Its face, then a massacre from the floor as claws come down from every side, then a view from above as it pulls your organs out one at a time, each one named: stomach, intestines, liver, kidneys, lungs and heart, the last one still beating. Then the floor, and what spreads across it. Press `Space`, `Enter` or `Esc` to skip. With Gore off in Settings you get a short version without any of it.
 
 ## The chase and the atmosphere
 
