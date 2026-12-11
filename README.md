@@ -126,6 +126,7 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
 - **Radio** (`V`). The static ticks faster near objectives and anomalies. The monster can hear it too.
 - **Flashlight** (`L`). Uses battery and lets the monster see you from farther away.
 - **Supplies.** Batteries, almond water (`Z` to drink) and bottles.
+- **Hotbar and hands.** Eight slots along the bottom of the screen. Slot 1 is your bare hands, which shove a monster back for a moment in Survival and punch in Classic. The other slots hold weapons, flares, bottles and almond water. Pick a slot with `1` to `8`, the mouse wheel or a tap, then use it with `Space` or a click. New weapons and supplies fill empty slots by themselves. In Items, Equip puts a weapon in the selected slot. Right-click a slot to empty it. You can see your hands: the right holds whatever is selected, and the left always holds the flashlight.
 - **Crafting.** Every level has scrap metal, wire and duct tape lying around, and a crafting table. Press `H` at the table to build:
 
   | Item | Cost | What it does |
@@ -176,6 +177,25 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
 - A dark figure far down a hallway glides toward you, shaking side to side, then is gone.
 - Mannequins only move when you are not looking, in stiff, jerky steps.
 - Stare at a Smiler too long and the picture starts to bend. It also starts to get interested.
+- Hunters can melt into a dark puddle on the floor. The puddle only slides toward you while you are not looking at it, then rises out of the floor and attacks. Watch the floor.
+
+## Owner panel
+
+Press `` ` `` (or the Owner button) during a run. The first time, you set an owner code for this device. After that the code unlocks the panel. The code is stored as a hash in this browser and only keeps the panel from being opened by accident. It is not real security.
+
+This is a single-player game with no server, so there are no other players to moderate. Everything in the panel acts on this game on this device:
+
+| Tab | What it does |
+|---|---|
+| Creatures | Every monster and person in the level: go to, bring, spectate, take control (WASD moves it, Space bites), freeze, sit, jump, trip, make giant or tiny, kick, ban. Banned kinds stop spawning until unbanned. |
+| You | God mode, flight (Space up, X down), noclip, invisible to monsters, infinite stamina, freeze, sit, jump, trip, size, speed, and teleport to the exit, the start or coordinates. |
+| World | Gravity, environmental damage, freeze all monsters, let weapons kill in Survival, jump to any level or unlisted level, restart, next level, open the exit, start or end the chase, and trigger events (blackout, ceiling tile, new doorway, far figure, carpet ripple, fake phone call, jumpscare, puddle). |
+| Effects | Rainbow trail, sparkles, a fire aura that staggers anything close, a meteor shower, and explosions where you look or on every monster. |
+| Items | Give any weapon (including Owner's Wrath at 1,000,000 damage and the Analog Killer), give supplies, remove items. |
+| Stats | Change level and XP, heal, set health, fill stamina, revive all characters, damage multiplier. |
+| Spawn | Any monster, person, prop or pickup, where you look or at coordinates. |
+| Server | Your rank (Player, VIP, Moderator, Admin, Owner), shown on your HUD, and on-screen announcements. |
+| Logs | Every command, with time, rank, target and the reason you typed. |
 
 ## Sound and music
 
@@ -208,9 +228,12 @@ Music volume has its own slider in Settings, separate from the main volume.
 | `Z` | Drink almond water |
 | `T` | Throw a flare |
 | `Tab` | Look behind you (hold) |
+| `` ` `` | Owner panel |
+| `Backspace` | Stop spectating or controlling a creature |
 | `F` | Class special |
 | `C` | Answer the phone |
-| `1` to `3` | Switch character |
+| `1` to `8`, mouse wheel | Pick a hotbar slot |
+| `Shift` + `1` to `3` | Switch character |
 | `I` | Items |
 | `Esc` | Menu |
 
