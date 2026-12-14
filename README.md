@@ -156,6 +156,17 @@ The floors follow the Backrooms community canon: numbered levels you reach by no
 
 When a monster kills you and Gore is on, you see it happen. Its face, then a massacre from the floor as claws come down from every side, then a view from above as it pulls your organs out one at a time, each one named: stomach, intestines, liver, kidneys, lungs and heart, the last one still beating. Then the floor, and what spreads across it. Press `Space`, `Enter` or `Esc` to skip. With Gore off in Settings you get a short version without any of it.
 
+## Jumpscares
+
+Random jumpscares build up before they hit. The sound drains to almost nothing, the lights die and your flashlight sputters for one to two seconds, and you never know how long. A quarter of the time nothing comes, and the real one arrives a few seconds later, once you have relaxed.
+
+- **The hit:** a rising rush of noise, then a face that fills the screen in a fraction of a second. Its jaw stretches open, red and cyan ghosts split off it, the tape tears into sliding strips and frames stutter. A deep impact sits under the scream. Sometimes a single frame of text flashes first.
+- **Behind you:** you are spun around to face it.
+- **In the hallway:** a pale face hangs in the dark ahead for a moment, then is gone.
+- **Afterwards:** about three seconds of ringing ears, a pounding heartbeat, a red pulse at the edges of the screen and a shaking picture.
+
+Jumpscares can be turned off in Settings. "Reduce flashing and shaking" removes the strobing, tearing, colour split, stutter and shake but keeps the build-up and the sound.
+
 ## The chase and the atmosphere
 
 **The exit chase.** When the way out opens, by finishing a floor's tasks, powering the elevator or killing the monster in Classic, everything on the floor comes for you. Three to six creatures crawl out of the dark behind you over a few seconds, depending on difficulty. The lights die one by one behind them. They jerk and shudder instead of walking, a little slower than your walk and a lot slower than your sprint, and each hit tears into you. Lockers will not save you, because there is no time to hide. When you reach the glitch in the wall, you stumble, sink into the floor, cut to black while the footsteps ring on, and drop into the next level from above.
