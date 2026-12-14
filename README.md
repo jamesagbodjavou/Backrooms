@@ -165,6 +165,18 @@ Random jumpscares build up before they hit. The sound drains to almost nothing, 
 - **In the hallway:** a pale face hangs in the dark ahead for a moment, then is gone.
 - **Afterwards:** about three seconds of ringing ears, a pounding heartbeat, a red pulse at the edges of the screen and a shaking picture.
 
+### Legends
+
+Some scares are folk legends, each with its own rule for surviving. The Surveyor tells you the lore the first time each one finds you.
+
+| Legend | Origin | What happens | How to survive |
+|---|---|---|---|
+| El Silbón | Venezuela and Colombia | A whistle climbs do, re, mi, fa, sol, la, si. A loud whistle means he is far away. A faint one means he is right beside you, and then you hear him counting bones. | Hide in a locker before the counting ends. Otherwise he appears: impossibly tall, a hat, a sack of bones, and his face fills the screen. |
+| La Llorona | Mexico | A woman weeping for her children, most often near water. Faint crying means she is close. | Do not turn around while you hear her. Keep walking and she fades. Turn, and she is there. |
+| Kuchisake-onna | Japan | A woman in a surgical mask asks, "Am I pretty?" | Yes and No both end badly. Tell her she is average and she will not know what to do. |
+
+A legend's attack takes a quarter of your health. You can trigger each one from the owner panel's World tab.
+
 Jumpscares can be turned off in Settings. "Reduce flashing and shaking" removes the strobing, tearing, colour split, stutter and shake but keeps the build-up and the sound.
 
 ## The chase and the atmosphere

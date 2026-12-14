@@ -234,6 +234,7 @@ body.touch #hotbar{bottom:calc(40px + env(safe-area-inset-bottom,0px))}body.touc
 <div class="ov" id="end" hidden><div class="panel"><h2 id="endT"></h2><p id="endP"></p><div class="row"><button class="btn" id="endB" type="button"></button><button class="btn alt" id="endB2" type="button">Title</button></div></div></div>
 <div class="ov" id="inv" hidden><div class="panel"><h2>Items</h2><p id="invWho"></p><div class="list" id="invList"></div><div class="row"><button class="btn" id="invX" type="button">Close</button></div></div></div>
 <div class="ov" id="owner" hidden><div class="panel"><h2>Owner panel</h2><div id="ownBody"></div><div class="row"><button class="btn" id="ownX" type="button">Close</button></div></div></div>
+<div class="ov" id="folkQ" hidden style="background:#000c;align-items:center"><div class="panel" style="align-items:center;text-align:center"><h2 id="folkT"></h2><div class="row" id="folkA" style="justify-content:center"></div></div></div>
 <div class="ov" id="craft" hidden><div class="panel"><h2>Crafting table</h2><p id="craftHave"></p><div class="list" id="craftList"></div><div class="row"><button class="btn" id="craftX" type="button">Close</button></div></div></div>
 <div class="ov" id="elev" hidden><div class="panel"><h2>Elevator</h2><p id="elevS"></p><div class="elevpad" id="elevPad"></div><div class="row"><button class="btn alt" id="elevX" type="button">Step out</button></div></div></div>
 <div class="ov" id="set" hidden><div class="panel"><h2>Settings</h2><div id="setList"></div><div class="row"><button class="btn" id="setX" type="button">Resume</button><button class="btn alt" id="setQ" type="button">Save and quit to title</button></div></div></div>
@@ -1640,13 +1641,13 @@ function vhsUpdate(){
 
 /* ---------- jumpscare ---------- */
 var scareCv=$('scare'),sctx=scareCv.getContext('2d'),scare=null,scareNext=40;
-function jumpscare(kind,mob){
+function jumpscare(kind,mob,img){
  if(!cfg.scare||scare||state==='title'||state==='end'||state==='gore')return;
  var s=.5;scareCv.width=Math.round(window.innerWidth*s);scareCv.height=Math.round(window.innerHeight*s);
  scare={t:0,dur:cfg.calm?1.4:1,kind:kind,e:mob||null,lethal:!!(cfg.lethal&&state==='play'&&!P.monster&&Math.random()<(kind==='mob'?.12:.15)*(pl&&pl.m?pl.m.scare:1))};
  if(kind==='mob'&&mob&&!cfg.calm)scare.dur=clamp(.8+mob.size*.25,.9,1.9);
  scare.seed=kind==='mob'&&mob&&mob.c?1+hash(mob.c.id)%40:1+Math.floor(Math.random()*40);portrait(scare.seed);
- scareCv.hidden=false;if(kind==='mob'&&mob)screamV(hash(mob.c.id),mob.size);else sfx('scream');freeze=scare.dur;scareImpact();scare.sub=Math.random()<.5;
+ scare.img=img||null;scareCv.hidden=false;if(kind==='mob'&&mob)screamV(hash(mob.c.id),mob.size);else if(kind==='folk'&&FOLK_SND)FOLK_SND();else sfx('scream');freeze=scare.dur;scareImpact();scare.sub=Math.random()<.5;
  if(kind==='behind'&&state==='play'&&!P.monster){
   var bx=P.x+Math.sin(P.yaw)*2.2,bz=P.z+Math.cos(P.yaw)*2.2;
   
@@ -1721,7 +1722,7 @@ function drawScare(dt){
  /* a subliminal frame before the face */
  if(!calm&&scare.sub&&p<.06){x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#d01010';x.font='bold '+Math.round(H*.12)+'px monospace';x.textAlign='center';x.fillText(['BEHIND YOU','IT SEES YOU','DON\'T TURN','FOUND YOU'][scare.seed%4],W/2,H/2);return}
  var st=scare.kind==='static',rush=1-Math.pow(1-Math.min(1,p/.14),3),sc=.3+1.55*rush+p*.35,sh=calm?0:(.02+p*.07),
-  cx=W/2+(Math.random()-.5)*W*sh,cy=H/2+(Math.random()-.5)*H*sh+H*.04*rush,sz=H*sc*1.25,img=portrait(scare.seed),iw=img.width,ih=img.height,jaw=calm?.15*p:Math.min(.9,p*1.3)+Math.random()*.08;
+  cx=W/2+(Math.random()-.5)*W*sh,cy=H/2+(Math.random()-.5)*H*sh+H*.04*rush,sz=H*sc*1.25,img=scare.img||portrait(scare.seed),iw=img.width,ih=img.height,jaw=calm?.15*p:Math.min(.9,p*1.3)+Math.random()*.08;
  function face(ox,oy,alpha,f){x.globalAlpha=alpha;if('filter' in x)x.filter=f||'none';var dx=cx-sz/2+ox,dy=cy-sz/2+oy,cut=.56;
   x.drawImage(img,0,0,iw,ih*cut,dx,dy,sz,sz*cut);x.drawImage(img,0,ih*cut,iw,ih*(1-cut),dx,dy+sz*cut,sz,sz*(1-cut)*(1+jaw))}
  var fl=!calm&&Math.random()<.08;
@@ -2110,7 +2111,8 @@ function fxUpdate(dt){
  if(scareNext<=0){
   scareNext=clamp(-Math.log(Math.random()+1e-6)*45/pl.m.scare,8,150);
   var r=Math.random(),def=pickType(dl,false);
-  if(r<.15)scarePeek();else if(r<.42)scareBuild('face');else if(r<.54)scareBuild('static');else if(r<.74)scareBuild('behind');else scareBuild('mob',{c:def,size:def.size*fx(.85,1.3)});
+  if(r<.3&&!FOLK){var fk=isPool(dl)?(Math.random()<.6?'llorona':'silbon'):['silbon','silbon','llorona','kuchi'][Math.floor(Math.random()*4)];if(!folkStart(fk))scareBuild('face')}
+  else if(r<.4)scarePeek();else if(r<.55)scareBuild('face');else if(r<.54)scareBuild('static');else if(r<.74)scareBuild('behind');else scareBuild('mob',{c:def,size:def.size*fx(.85,1.3)});
  }
  whisperT-=dt;if(whisperT<=0){whisperT=fx(20,50);sfx('whisper');if(Math.random()<.5){var L=['IT SEES YOU','DO NOT LOOK BACK','THE HUM IS GETTING LOUDER','YOU HAVE BEEN HERE BEFORE'];toast(L[Math.floor(Math.random()*L.length)],'#869a84')}}
  if(hp()<(P.monster?P.mmax:P.maxHp)*.3){guide('Low health. Shift and 1 to 3 swap to a healthier character, or grab a red health cube.','low');beatT-=dt;if(beatT<=0){beatT=.9;sfx('beat')}}
@@ -4309,7 +4311,7 @@ function ambTick(dt){
 }
 function survivalUpdate(dt){
  if(state!=='play'||pro)return;
- atmosUpdate(dt);ownerFx(dt);hotbarTick(dt);preUpdate(dt);afterUpdate(dt);peekUpdate(dt);
+ atmosUpdate(dt);ownerFx(dt);hotbarTick(dt);preUpdate(dt);afterUpdate(dt);peekUpdate(dt);folkUpdate(dt);
  if(promptT>0){promptT-=dt;if(promptT<=0)$('prompt').style.opacity=0}
  scanCd=Math.max(0,scanCd-dt);scanT=Math.max(0,scanT-dt);
  if(LIGHT.on&&RES.bat>0)RES.bat=Math.max(0,RES.bat-dt*(BIO.dark?.3:.22));
@@ -4329,7 +4331,7 @@ function survivalUpdate(dt){
   else if(scanT>0){var gl2=nearestGoal();if(gl2)showPrompt('SCAN ▸ '+thingName(gl2)+' '+Math.round(Math.hypot(gl2.x-P.x,gl2.z-P.z))+' m '+arrowTo(gl2.x,gl2.z))}}
 }
 function fadeFlash(hold){var f=$('fade');f.style.transition='none';f.style.opacity=1;setTimeout(function(){f.style.transition='opacity '+(hold?.6:.5)+'s';f.style.opacity=0},(hold||.25)*1000)}
-function resetSurvivalState(){endPre();AFTER=null;PEEKS.forEach(function(p){scene.remove(p.m)});PEEKS.length=0;if(CC){scene.remove(CC.beam);scene.remove(CC.label);CC=null;$('letterbox').hidden=true;$('chestCap').style.opacity=0}resetAtmos();flares.forEach(function(f){scene.remove(f.m);scene.remove(f.g)});flares.length=0;FLICK.on=false;FLICK.off=false;ambL.intensity=BIO.amb[1];hemiL.intensity=BIO.hemi[2];exitHide(true);exitZone(true);bottles.forEach(function(b){scene.remove(b.m)});bottles.length=0;scanT=0;RADIO_ON=false;$('vent').hidden=true;MIRROR=null}
+function resetSurvivalState(){folkEnd();$('folkQ').hidden=true;endPre();AFTER=null;PEEKS.forEach(function(p){scene.remove(p.m)});PEEKS.length=0;if(CC){scene.remove(CC.beam);scene.remove(CC.label);CC=null;$('letterbox').hidden=true;$('chestCap').style.opacity=0}resetAtmos();flares.forEach(function(f){scene.remove(f.m);scene.remove(f.g)});flares.length=0;FLICK.on=false;FLICK.off=false;ambL.intensity=BIO.amb[1];hemiL.intensity=BIO.hemi[2];exitHide(true);exitZone(true);bottles.forEach(function(b){scene.remove(b.m)});bottles.length=0;scanT=0;RADIO_ON=false;$('vent').hidden=true;MIRROR=null}
 
 /* ======================================================================
    ATMOSPHERE AND THE CHASE
@@ -4867,7 +4869,7 @@ function renderOwner(){
   [['Restart level',function(){DETOUR=null;startLevel(dl)}],['Next level',function(){nextLevel()}],['Open the exit',function(){if(!goalDone){if(SURV()&&OBJ.length){OBJ.forEach(function(o){o.done=true});objCheck()}else unlockPortal()}}],
    ['Start the chase',function(){startChase()}],['End the chase',function(){endChase();enemies.slice().forEach(function(e){if(e.chaser)kickEnt({o:e,enemy:true})})}],['Light blackout',function(){domino(false)}],['Ceiling tile',function(){ceilingTile()}],
    ['New doorway',function(){roomSwap()}],['Far figure',function(){spawnJitter()}],['Carpet ripple',function(){P.mvl=1;carpetRipple()}],['Fake phone call',function(){phone.s='idle';phone.n=Math.max(phone.n,3);phoneRing();phone.fake=true;$('phN').textContent='Surviv0r'}],
-   ['Jumpscare',function(){jumpscare('face')}],['Make the monster a puddle',function(){enemies.forEach(function(e){if(isHunterE(e)&&!e.puddle)startPuddle(e)})}]]
+   ['Jumpscare',function(){jumpscare('face')}],['El Silb\u00f3n',function(){folkStart('silbon')}],['La Llorona',function(){folkStart('llorona')}],['Kuchisake-onna',function(){folkStart('kuchi')}],['Make the monster a puddle',function(){enemies.forEach(function(e){if(isHunterE(e)&&!e.puddle)startPuddle(e)})}]]
    .forEach(function(a){r6.appendChild(obtn(a[0],function(){closeModal('owner');a[1]();ownLog(a[0],levelTag(dl))}))});sec.appendChild(r6);
  }else if(ownTab==='fx'){
   var r7=orow();[['Rainbow trail','trail'],['Sparkles','sparkle'],['Fire aura','fire'],['Meteor shower','meteors']].forEach(function(t){r7.appendChild(otoggle(t[0],t[1]))});sec.appendChild(r7);
@@ -5134,6 +5136,135 @@ function endChestCut(){
  else{var it={name:r.name,type:r.type,dmg:r.dmg,rar:r.rar};if(SURV()){it.crafted=true;it.dur=6+r.rar*3;it.maxDur=it.dur;it.stun=Math.round((1.5+r.rar*.5)*10)/10;it.orig=true}
   var got=giveItem(it);if(SURV()||C().cls!=='entity')hotbarToSlot(got)}
  P.inv=Math.max(P.inv,1);dirty=true;guide('Chests are rare. Most hold something ordinary. Something very old is said to be in one of them.','chestcut');
+}
+
+/* ======================================================================
+   FOLK LEGENDS
+   Scripted jumpscares from folklore, each with its own rule for surviving.
+   El Silbón: a loud whistle means he is far, a faint one means he is near.
+   La Llorona: the crying is the same, and you must not turn around.
+   Kuchisake-onna: "Am I pretty?" There is only one safe answer.
+   ====================================================================== */
+var FOLK=null,FOLK_SND=null,FOLK_IMG={};
+/* --- the faces, painted once --- */
+function folkFace(k){
+ if(FOLK_IMG[k])return FOLK_IMG[k];
+ var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');
+ function E(px,py,rx,ry,f,r){x.fillStyle=f;x.beginPath();x.ellipse(px,py,rx,ry,r||0,0,6.283);x.fill()}
+ function grad(x0,y0,r0,x1,y1,r1,s){var g=x.createRadialGradient(x0,y0,r0,x1,y1,r1);s.forEach(function(q){g.addColorStop(q[0],q[1])});return g}
+ x.fillStyle='#000';x.fillRect(0,0,512,512);
+ if(k==='silbon'){
+  /* a gaunt, too-long face under a wide straw hat, lips pursed to whistle */
+  E(256,300,118,205,grad(230,250,20,256,300,230,[[0,'#8f9a7e'],[.6,'#4c5640'],[1,'#151a12']]));
+  E(256,95,250,48,'#2a2214');E(256,70,120,70,'#3a2e1a');x.fillStyle='rgba(0,0,0,.75)';x.fillRect(0,95,512,90);
+  E(200,230,34,46,'#050505');E(312,230,34,46,'#050505');E(206,236,5,5,'#e8f0d0');E(306,236,5,5,'#e8f0d0');
+  x.strokeStyle='rgba(20,25,15,.8)';x.lineWidth=6;[[150,300,180,380],[362,300,332,380]].forEach(function(l){x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[2],l[3]);x.stroke()});
+  E(256,300,12,40,'#1a1e14');E(256,410,22,26,'#2a0a0a');E(256,410,10,14,'#050000');
+  x.strokeStyle='#5a4a30';x.lineWidth=3;for(var i=0;i<14;i++){x.beginPath();x.moveTo(6+i*36,95);x.lineTo(20+i*36,140);x.stroke()}
+ }else if(k==='llorona'){
+  /* a white veil, wet black hair, hollow eyes weeping black */
+  E(256,270,240,260,'#e8e4dc');E(256,300,170,215,'#0a0a0a');
+  E(256,290,118,175,grad(250,260,20,256,290,190,[[0,'#d8d4cc'],[.7,'#9a968e'],[1,'#3a3834']]));
+  x.fillStyle='#050505';for(var j=0;j<9;j++){x.beginPath();x.moveTo(140+j*30,140);x.quadraticCurveTo(150+j*28,300,130+j*32,470);x.lineTo(138+j*32,470);x.quadraticCurveTo(160+j*28,300,150+j*30,140);x.fill()}
+  E(210,250,30,40,'#000');E(302,250,30,40,'#000');
+  x.strokeStyle='#000';x.lineWidth=7;[[210,290,205,430],[302,290,310,445]].forEach(function(l){x.beginPath();x.moveTo(l[0],l[1]);x.bezierCurveTo(l[0]+6,l[1]+50,l[2]-6,l[3]-60,l[2],l[3]);x.stroke()});
+  E(256,380,40,62,'#100000');E(256,392,26,42,'#000');
+ }else{
+  /* the mask pulled down: a mouth cut from ear to ear */
+  E(256,280,128,180,grad(240,240,20,256,280,200,[[0,'#f0e0d4'],[.7,'#c4ac9c'],[1,'#3a2e28']]));
+  x.fillStyle='#050505';x.fillRect(110,60,292,120);E(256,140,150,90,'#050505');x.fillRect(110,150,40,330);x.fillRect(362,150,40,330);
+  E(210,250,30,22,'#fff');E(302,250,30,22,'#fff');E(210,250,10,12,'#000');E(302,250,10,12,'#000');
+  x.fillStyle='#3a0006';x.beginPath();x.moveTo(140,330);x.quadraticCurveTo(256,420,372,330);x.quadraticCurveTo(256,470,140,330);x.fill();
+  x.fillStyle='#eee';for(var t2=0;t2<16;t2++){var tx=150+t2*14,ty=340+Math.sin(t2/15*3.14)*42;x.fillRect(tx,ty,8,12)}
+  x.strokeStyle='#7a0a0e';x.lineWidth=4;x.beginPath();x.moveTo(140,330);x.lineTo(118,318);x.moveTo(372,330);x.lineTo(394,318);x.stroke();
+  x.fillStyle='#e8eef0';x.save();x.translate(256,450);x.rotate(.2);x.fillRect(-90,0,180,60);x.restore();
+ }
+ return FOLK_IMG[k]=c;
+}
+/* --- the sounds --- */
+function whistleNote(f,vol,delay,dur){
+ var a=audio();if(!a)return;var t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+ o.type='sine';o.frequency.setValueAtTime(f*.97,t);o.frequency.linearRampToValueAtTime(f,t+.08);l.frequency.value=6.5;lg.gain.value=f*.012;l.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.06);g.gain.setValueAtTime(vol,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);l.start(t);l.stop(t+dur+.05);noise(dur*.8,vol*.25,f*2,f*2.1,8,delay);
+}
+function silbonWhistle(loud){var notes=[523,587,659,698,784,880,988],v=loud?.13:.022;notes.forEach(function(f,i){whistleNote(f,v,i*.5,.42)});whistleNote(1046,v*1.1,3.6,1.1)}
+function bonesCount(n,start){for(var i=0;i<n;i++){var d=start+i*(.42+Math.random()*.25);noise(.05,.28,3200,1600,3,d);tone('square',900+Math.random()*300,500,.04,.05,d);if(i%3===2)tone('sine',200,120,.08,.08,d+.05)}}
+function sob(vol,delay){for(var i=0;i<3;i++){var d=delay+i*.32;tone('triangle',430-i*25,360-i*30,.26,vol,d);noise(.24,vol*.6,1300,900,3,d)}tone('triangle',380,250,1,vol*1.1,delay+1)}
+function folkScream(k){
+ if(k==='silbon'){whistleNote(1400,.4,0,.9);whistleNote(1750,.35,.15,.8);noise(1,.5,4000,800,.6);tone('sine',48,22,1,.8)}
+ else if(k==='llorona'){sfx('scream');tone('triangle',700,300,1.4,.35);noise(1.2,.4,1500,600,.8)}
+ else{noise(.4,.6,3000,300,.5);tone('sawtooth',300,1400,.6,.3);sfx('scream')}
+}
+/* --- the tall man with the sack --- */
+function buildSilbon(){
+ var g=buildHuman(0x1e1a14,false);g.scale.set(.75,1.75,.75);
+ var hat=new THREE.Group(),straw=lmat(0x6a5a30);hat.add(new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.03,16),straw));var cr=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.16,12),straw);cr.position.y=.09;hat.add(cr);
+ hat.position.set(0,2.02,0);hat.scale.set(1.33,.57,1.33);g.add(hat);
+ var bone=new THREE.MeshLambertMaterial({color:0x3a4030});g.traverse(function(o){if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0xd0a888)o.material=bone});
+ var hd=new THREE.Mesh(sg(.3),new THREE.MeshLambertMaterial({color:0x0e0d0a}));hd.position.set(0,1.82,.02);g.add(hd);
+ [-.09,.09].forEach(function(ex){var ey=new THREE.Mesh(sg(.025),new THREE.MeshBasicMaterial({color:0xf0f4e0,fog:false}));ey.position.set(ex,1.86,.29);g.add(ey)});
+ var sack=new THREE.Mesh(sg(.28),lmat(0x5a4a34));sack.scale.set(1,1.3,.9);sack.position.set(-.36,.85,-.1);g.add(sack);
+ return g;
+}
+/* --- the events --- */
+var FOLK_LORE={
+ silbon:'El Silbón. A wandering soul from the plains, with a sack of bones. When his whistle sounds close, he is far away. When it sounds far, he is right beside you. If you hear him counting bones, hide.',
+ llorona:'La Llorona. The weeping woman who looks for her children by the water. Faint crying means she is close. Whatever you do while you hear her, do not turn around.',
+ kuchi:'Kuchisake-onna. She wears a mask and asks if she is pretty. Say no and she kills you. Say yes and she makes you look like her. Tell her she is average, and she will not know what to do.'
+};
+function folkStart(k){
+ if(FOLK||!cfg.scare||state!=='play'||P.hidden||P.zone||scare||gore)return false;
+ if(k==='kuchi'){var fxp=-Math.sin(P.yaw),fzp=-Math.cos(P.yaw),spot=null;for(var d=9;d>=5&&!spot;d--){var x=P.x+fxp*d,z=P.z+fzp*d;if(!hitW(x,z,.5)&&los(P.x,P.z,x,z))spot={x:x,z:z}}
+  if(!spot)return false;var m=buildHuman(0xe8e4dc,false);var mask=new THREE.Mesh(bgeo(.24,.14,.05),lmat(0xf4f8fa));mask.position.set(0,1.74,.24);m.add(mask);
+  var hair=new THREE.Mesh(sg(.3),lmat(0x0a0a0a));hair.scale.set(1,1.3,.9);hair.position.set(0,1.82,-.08);m.add(hair);m.position.set(spot.x,0,spot.z);scene.add(m);
+  FOLK={k:k,t:0,ph:'stand',m:m,x:spot.x,z:spot.z};return true}
+ FOLK={k:k,t:0,ph:'start',near:Math.random()<.55,yaw0:P.yaw};
+ if(k==='silbon'){silbonWhistle(!FOLK.near);FOLK.len=4.8}
+ else{FOLK.len=6;for(var i=0;i<3;i++)sob(FOLK.near?.03:.09,i*2);if(SPEECH_OK&&Math.random()<.6)setTimeout(function(){if(FOLK&&FOLK.k==='llorona')speak('Ay... mis hijos...',VOICES.whisper)},1500)}
+ if(!gSaid['folk'+k]){gSaid['folk'+k]=1;setTimeout(function(){guide(FOLK_LORE[k])},k==='silbon'?600:900)}
+ return true;
+}
+function folkScare(k){
+ if(FOLK&&FOLK.m){scene.remove(FOLK.m)}FOLK=null;
+ if(state!=='play'||P.hidden)return;
+ FOLK_SND=function(){folkScream(k)};jumpscare('folk',null,folkFace(k));FOLK_SND=null;
+ if(!OWNER.god){var ch=C();ch.hp=Math.max(1,ch.hp-Math.round(maxHpOf(ch)*.25));dirty=true}
+}
+function folkEnd(msg){if(FOLK&&FOLK.m)scene.remove(FOLK.m);FOLK=null;if(msg)toast(msg,'#869a84')}
+function folkUpdate(dt){
+ var f=FOLK;if(!f)return;if(state!=='play'&&state!=='menu'){folkEnd();return}if(state==='menu')return;f.t+=dt;
+ if(f.k==='silbon'){
+  if(f.ph==='start'&&f.t>f.len){if(!f.near){folkEnd('The whistle was loud. He is far away. For now.');return}f.ph='bones';f.t=0;bonesCount(10,0);toast('(Somewhere close, something is counting bones.)','#c8c8c8')}
+  else if(f.ph==='bones'){if(P.hidden||P.zone){if(f.t>5){folkEnd('The counting stops. He moved on.');return}}
+   else if(f.t>4.6){f.ph='there';f.t=0;var fxp=-Math.sin(P.yaw),fzp=-Math.cos(P.yaw),d=5,x=P.x+fxp*d,z=P.z+fzp*d;if(hitW(x,z,.5)){x=P.x-fxp*3;z=P.z-fzp*3}
+    var m=buildSilbon();m.position.set(x,0,z);m.rotation.y=Math.atan2(P.x-x,P.z-z);scene.add(m);f.m=m;whistleNote(988,.06,0,1.2)}}
+  else if(f.ph==='there'){f.m.position.x+=(Math.random()-.5)*.04;if(f.t>1.4)folkScare('silbon')}
+ }else if(f.k==='llorona'){
+  var turned=Math.abs(angdiff(P.yaw,f.yaw0))>2.2;
+  if(f.near&&turned){folkScare('llorona');return}
+  if(f.t>f.len){folkEnd(f.near?'The crying fades. You did not turn around.':'The crying was far off. She is somewhere else tonight.')}
+  else if(f.near&&f.t>f.len*.5&&!f.splash){f.splash=1;noise(.6,.2,2000,500,.8);toast('(Water, dripping, right behind you.)','#9ad0f0')}
+ }else if(f.k==='kuchi'){
+  var d2=Math.hypot(f.x-P.x,f.z-P.z);f.m.rotation.y=Math.atan2(P.x-f.x,P.z-f.z);
+  if(f.ph==='stand'&&(d2<4||f.t>6)){f.ph='ask';kuchiAsk(1)}
+  if(f.t>40)folkEnd();
+ }
+}
+function kuchiAsk(step){
+ var q=$('folkQ');q.hidden=false;state='menu';modalFrom='play';try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+ $('folkT').textContent=step===1?'"Am I pretty?"':'She pulls the mask down. "How about now?"';
+ if(SPEECH_OK)speak(step===1?'Am I pretty?':'How about now?',VOICES.whisper);
+ if(step===2&&FOLK&&FOLK.m)FOLK.m.children.forEach(function(o){if(o.geometry&&o.geometry.type==='BoxGeometry'&&o.position.y>1.7)o.visible=false});
+ var box=$('folkA');box.textContent='';
+ [['Yes',step===1?'yes':'yes2'],['No','no'],['You are... average.','avg']].forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent=a[0];
+  b.addEventListener('click',function(){kuchiAnswer(a[1])});box.appendChild(b)});
+}
+function kuchiAnswer(a){
+ $('folkQ').hidden=true;state='play';
+ if(a==='yes'){kuchiAsk(2);return}
+ if(a==='avg'){tone('sine',300,200,.6,.06);folkEnd('She tilts her head, confused. When you look again, she is gone.');return}
+ folkScare('kuchi');
 }
 
 /* ---------- input ---------- */
