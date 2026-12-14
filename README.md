@@ -174,6 +174,10 @@ Some scares are folk legends, each with its own rule for surviving. The Surveyor
 | El Silbón | Venezuela and Colombia | A whistle climbs do, re, mi, fa, sol, la, si. A loud whistle means he is far away. A faint one means he is right beside you, and then you hear him counting bones. | Hide in a locker before the counting ends. Otherwise he appears: impossibly tall, a hat, a sack of bones, and his face fills the screen. |
 | La Llorona | Mexico | A woman weeping for her children, most often near water. Faint crying means she is close. | Do not turn around while you hear her. Keep walking and she fades. Turn, and she is there. |
 | Kuchisake-onna | Japan | A woman in a surgical mask asks, "Am I pretty?" | Yes and No both end badly. Tell her she is average and she will not know what to do. |
+| La Lechuza | Mexico and Texas | A witch who becomes an owl as big as a man, with a woman's face. You hear a baby crying somewhere in the dark. | Do not go toward the crying. Walk toward it and she swoops down on you. Keep your distance and she screeches over you and passes. |
+| El Cucuy | Spain and Latin America | Sometimes, when you hide in a locker, something is already in there with you, breathing. | Get out within a couple of seconds. |
+| The Banshee | Ireland | A long keening wail that means someone is about to die. | Drink almond water (`Z`) before the wailing ends. If you have none, a can turns up nearby. |
+| The Kappa | Japan | In the Poolrooms, a water creature with a dish of water on its head rises from the floor and stares at you. | Bow deeply. It must bow back, the water spills from its head, and it loses its strength. Running or staring back ends badly. |
 
 A legend's attack takes a quarter of your health. You can trigger each one from the owner panel's World tab.
 
